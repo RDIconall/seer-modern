@@ -345,8 +345,21 @@ export function contextSignals(
 
 // ---------- Calendar invites (Google actions inside the email) ----------
 
-const INVITE_SUBJECT =
-  /^\s*(?:updated\s+)?invitation[:\s]+(.+?)(?:\s+@\s+.+)?\s*$/i;
+// Subjects are attacker-controlled: keep every step linear. Whitespace
+// (including line terminators) is collapsed before the prefix match so
+// no two quantifiers can compete for the same run.
+const INVITE_SUBJECT_MAX = 300;
+const INVITE_PREFIX = /^(?:updated )?invitation[: ]+/i;
+
+/** "Invitation: Standup @ Tue…" → "standup" */
+function inviteTitle(subject: string): string | null {
+  const s = subject.slice(0, INVITE_SUBJECT_MAX).replace(/\s+/g, " ").trim();
+  const m = INVITE_PREFIX.exec(s);
+  if (!m) return null;
+  const rest = s.slice(m[0].length);
+  const at = rest.indexOf(" @ ");
+  return (at >= 0 ? rest.slice(0, at) : rest).trim().toLowerCase() || null;
+}
 
 /** Organizer-side RSVP receipts: "Accepted: Standup @ Tue…" */
 export const RSVP_RECEIPT_SUBJECT =
@@ -369,8 +382,7 @@ export function inviteSignals(
   subject: string,
 ): InviteSignals | null {
   if (!ctx?.events?.length) return null;
-  const m = subject.match(INVITE_SUBJECT);
-  const title = m?.[1]?.trim().toLowerCase();
+  const title = inviteTitle(subject);
   if (!title) return null;
 
   const event = ctx.events.find((e) => {
