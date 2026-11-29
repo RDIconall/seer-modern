@@ -27,6 +27,7 @@ import type {
   SyncPage,
 } from "./types";
 import { compileOutlookSearch, parseMailSearch } from "@/lib/v3/search/parser";
+import { outsideDisplayName } from "@/lib/v2/view/self-label";
 import { SyncDeadlineError, assertSyncBudget } from "./types";
 
 /**
@@ -65,7 +66,7 @@ export type OutlookDeps = {
 function addr(r: GraphRecipient | undefined): Address | null {
   const email = r?.emailAddress?.address?.toLowerCase();
   if (!email) return null;
-  return { email, name: r?.emailAddress?.name };
+  return { email, name: outsideDisplayName(r?.emailAddress?.name) || undefined };
 }
 
 function addrs(list: GraphRecipient[] | undefined): Address[] {

@@ -25,6 +25,7 @@ import { makeGmailLabelStore } from "@/lib/mail/seer-labels";
 import { requireMailSession } from "@/lib/mail/session";
 import { getSenderOverride } from "@/lib/store/senders";
 import type { RsvpStatus } from "@/lib/inbox/personal-context";
+import { senderLabel } from "@/lib/v2/view/self-label";
 import { NextResponse } from "next/server";
 
 type ReaderEvent = {
@@ -221,18 +222,17 @@ export async function GET(
 
     // Your own messages read as "You", not your full name — no more
     // guessing who sent what inside a thread.
-    const displayMessage =
-      message.fromEmail.toLowerCase() === session.email.toLowerCase()
-        ? { ...message, fromName: "You" }
-        : message;
+    const displayMessage = {
+      ...message,
+      fromName: senderLabel(message, session.email).fromName,
+    };
 
     return NextResponse.json({
       message: displayMessage,
-      thread: thread.map((turn) =>
-        turn.fromEmail.toLowerCase() === session.email.toLowerCase()
-          ? { ...turn, fromName: "You" }
-          : turn,
-      ),
+      thread: thread.map((turn) => ({
+        ...turn,
+        fromName: senderLabel(turn, session.email).fromName,
+      })),
       guide,
       classification,
       keyActions,

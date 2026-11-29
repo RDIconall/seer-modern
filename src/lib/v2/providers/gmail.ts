@@ -27,6 +27,7 @@ import type {
   SyncPage,
 } from "./types";
 import { compileGmailSearch, parseMailSearch } from "@/lib/v3/search/parser";
+import { outsideDisplayName } from "@/lib/v2/view/self-label";
 import { assertSyncBudget } from "./types";
 
 /**
@@ -81,7 +82,10 @@ function parseAddresses(raw: string): Address[] {
     .filter(Boolean)
     .map((chunk) => {
       const m = chunk.match(/^(.*)<([^>]+)>$/);
-      if (m) return { name: m[1].trim().replace(/(^"|"$)/g, ""), email: m[2].trim().toLowerCase() };
+      if (m) {
+        const name = outsideDisplayName(m[1].trim().replace(/(^"|"$)/g, ""));
+        return { ...(name ? { name } : {}), email: m[2].trim().toLowerCase() };
+      }
       return { email: chunk.toLowerCase() };
     });
 }

@@ -1,6 +1,11 @@
 import type { Address, Conversation, Message } from "@/lib/v2/providers/types";
 import { htmlToText, readableBody } from "@/lib/v2/intelligence/html-text";
 import { readableHtml } from "@/lib/v3/reader/email-html";
+import {
+  SELF_LABEL,
+  outsideDisplayName,
+  outsideLocalPart,
+} from "@/lib/v2/view/self-label";
 
 /**
  * The shape of a conversation, which is not the list of messages it is stored
@@ -135,8 +140,16 @@ export function isInternal(message: Message, ownDomain: string): boolean {
   return everyone.every((address) => domainOf(address.email) === own);
 }
 
+/**
+ * How an address that is not the signed-in mailbox is named. The self label
+ * is never taken from a display name or local part; callers decide "You" by
+ * address.
+ */
 export const displayName = (address: Address): string =>
-  address.name?.trim() || address.email?.split("@")[0] || "Unknown";
+  outsideDisplayName(address.name) ||
+  outsideLocalPart(address.email) ||
+  address.email?.trim() ||
+  "Unknown";
 
 export type Turn = {
   kind: "turn";
@@ -188,7 +201,7 @@ export function shapeThread(
 
   const lanes: Lane[] = [];
   for (const message of conversation.messages) {
-    const who = isYou(message) ? "You" : displayName(message.from);
+    const who = isYou(message) ? SELF_LABEL : displayName(message.from);
     if (isInternal(message, ownDomain)) {
       const previous = lanes[lanes.length - 1];
       const stripped = freshBody(message);
@@ -304,7 +317,7 @@ export function participants(
       if (seen.has(email)) continue;
       const domain = domainOf(email);
       seen.set(email, {
-        name: email === own ? "You" : displayName(address),
+        name: email === own ? SELF_LABEL : displayName(address),
         email,
         org: domain === ownDom ? "internal" : domain.split(".")[0] ?? "",
         isYou: email === own,
