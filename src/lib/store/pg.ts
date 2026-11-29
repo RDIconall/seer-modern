@@ -172,6 +172,27 @@ export async function pgGet<T>(key: string): Promise<T | null> {
   return row.value;
 }
 
+/** Live values for the keys that have one; missing and expired keys are absent. */
+export async function pgGetMany<T>(keys: string[]): Promise<Map<string, T>> {
+  const out = new Map<string, T>();
+  const p = getPool();
+  if (!p || keys.length === 0) return out;
+  if (!(await ensureSchema())) return out;
+  const r = await withTimeout(
+    p.query<{ key: string; value: T; expires_at: Date | null }>(
+      "select key, value, expires_at from seer_kv where key = any($1::text[])",
+      [keys],
+    ),
+    "get many",
+  );
+  const now = Date.now();
+  for (const row of r.rows) {
+    if (row.expires_at && row.expires_at.getTime() < now) continue;
+    out.set(row.key, row.value);
+  }
+  return out;
+}
+
 export async function pgSet<T>(
   key: string,
   value: T,
