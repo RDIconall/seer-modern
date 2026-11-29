@@ -31,6 +31,7 @@ import { getInboxSnapshot } from "@/lib/mail/inbox-snapshot";
 import { makeGmailLabelStore } from "@/lib/mail/seer-labels";
 import { requireMailSession } from "@/lib/mail/session";
 import { getSenderOverride } from "@/lib/store/senders";
+import { senderLabel } from "@/lib/v2/view/self-label";
 import { NextResponse, after } from "next/server";
 
 export const maxDuration = 60;
@@ -50,6 +51,7 @@ export type TodayEmail = {
   threadId: string;
   fromEmail: string;
   fromName: string;
+  isYou?: boolean;
   subject: string;
   snippet: string;
   receivedAt: string;
@@ -182,11 +184,7 @@ export async function GET() {
       );
       // Your own turns in inboxed threads display as "You" — the row's
       // task says what to do; the name says who wrote what you're seeing.
-      const fromName =
-        m.fromEmail.toLowerCase() === session.email.toLowerCase()
-          ? "You"
-          : m.fromName;
-      classified.push({ ...m, fromName, guide });
+      classified.push({ ...m, ...senderLabel(m, session.email), guide });
     }
 
     // Threads, not messages: one row per conversation (same recipient

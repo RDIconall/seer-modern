@@ -24,6 +24,7 @@ import { makeGmailLabelStore } from "@/lib/mail/seer-labels";
 import { requireMailSession } from "@/lib/mail/session";
 import type { MailFolder, MailMessageListItem } from "@/lib/mail/types";
 import { getSenderOverride } from "@/lib/store/senders";
+import { senderLabel } from "@/lib/v2/view/self-label";
 import { NextResponse, after } from "next/server";
 
 export const maxDuration = 60;
@@ -169,7 +170,7 @@ export async function GET(request: Request) {
       for (const m of items) {
         const result = decisions.get(m.id);
         if (!result) {
-          annotated.push(m);
+          annotated.push({ ...m, ...senderLabel(m, session.email) });
           continue;
         }
         if (result.source === "gemini") gemini += 1;
@@ -180,10 +181,7 @@ export async function GET(request: Request) {
         if (result.pending) pending += 1;
         annotated.push({
           ...m,
-          fromName:
-            m.fromEmail.toLowerCase() === session.email.toLowerCase()
-              ? "You"
-              : m.fromName,
+          ...senderLabel(m, session.email),
           guide: buildActionGuideQuick(result, m.subject, m.fromName, m.snippet),
         });
       }

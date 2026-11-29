@@ -5,6 +5,7 @@ import type {
   SendMailInput,
 } from "@/lib/mail/types";
 import { compileOutlookSearch, parseMailSearch } from "@/lib/v3/search/parser";
+import { outsideDisplayName } from "@/lib/v2/view/self-label";
 
 /**
  * Graph throttles bursts with 429 + Retry-After. One throttled call
@@ -88,7 +89,8 @@ function mapListItem(m: GraphMessage): MailMessageListItem {
     threadId: m.conversationId,
     fromEmail: m.from?.emailAddress?.address ?? "",
     fromName:
-      m.from?.emailAddress?.name ?? m.from?.emailAddress?.address ?? "",
+      outsideDisplayName(m.from?.emailAddress?.name) ||
+      (m.from?.emailAddress?.address ?? ""),
     peerEmail: peer,
     subject: m.subject ?? "(no subject)",
     snippet: m.bodyPreview ?? "",
@@ -244,7 +246,7 @@ export async function getGraphMessage(
     id: m.id,
     threadId: m.conversationId,
     fromEmail: m.from?.emailAddress?.address ?? "",
-    fromName: m.from?.emailAddress?.name ?? "",
+    fromName: outsideDisplayName(m.from?.emailAddress?.name),
     subject: m.subject ?? "(no subject)",
     snippet: m.bodyPreview ?? "",
     receivedAt: m.receivedDateTime ?? new Date().toISOString(),

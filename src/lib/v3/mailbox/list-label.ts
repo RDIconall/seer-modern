@@ -1,4 +1,5 @@
 import { personName } from "@/lib/v2/view/person-name";
+import { outsideDisplayName, outsideLocalPart } from "@/lib/v2/view/self-label";
 
 /** Turn `may.yau` into `May Yau` so a recipient never reads as a month. */
 export function formatLocalPart(local: string): string {
@@ -36,20 +37,26 @@ export function mailboxListLabel(input: {
 }): string {
   if (input.latestOutgoing) {
     const named =
-      personName(input.recipientDisplay ?? undefined) ||
-      (input.toEmail ? nameFromEmail(input.toEmail) : "") ||
+      personName(outsideDisplayName(input.recipientDisplay)) ||
+      addressName(input.toEmail) ||
       personName(input.fromName ?? undefined) ||
       "";
     return named ? `To ${named}` : "To …";
   }
 
+  // Incoming mail is never from the signed-in mailbox, so nothing on this
+  // side may read as the self label — not even a `you@` address.
   return (
-    personName(input.personDisplay ?? undefined) ||
-    personName(input.fromName ?? undefined) ||
-    (input.fromEmail ? nameFromEmail(input.fromEmail) : "") ||
+    personName(outsideDisplayName(input.personDisplay)) ||
+    personName(outsideDisplayName(input.fromName)) ||
+    addressName(input.fromEmail) ||
     input.fromEmail ||
     ""
   );
+}
+
+function addressName(email: string | null | undefined): string {
+  return email && outsideLocalPart(email) ? nameFromEmail(email) : "";
 }
 
 /**

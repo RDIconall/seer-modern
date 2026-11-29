@@ -7,13 +7,33 @@
  * conversation into several confusing rows.
  */
 
+import {
+  SELF_LABEL,
+  outsideDisplayName,
+  outsideLocalPart,
+  readsAsSelfLabel,
+} from "@/lib/v2/view/self-label";
+
 type ThreadItem = {
   id: string;
   threadId: string;
   receivedAt: string;
   fromEmail: string;
   fromName: string;
+  /** Set by the routes from an address match with the signed-in mailbox. */
+  isYou?: boolean;
 };
+
+/** A sender's first name for the summary, never the self label. */
+function summaryName(fromName: string, fromEmail: string): string {
+  const name = outsideDisplayName(fromName);
+  // "Bates, Rebecca J" is Last-comma-First — the display name is
+  // the token AFTER the comma ("Rebecca"), like Gmail shows it.
+  const source = name.includes(",") ? (name.split(",")[1]?.trim() ?? name) : name;
+  const first = source.split(/[\s@]+/)[0] ?? "";
+  if (first && !readsAsSelfLabel(first)) return first;
+  return outsideLocalPart(fromEmail) || fromEmail;
+}
 
 /**
  * One row per thread, represented by its NEWEST message (whose
@@ -44,28 +64,21 @@ export function collapseThreads<T extends ThreadItem>(
     const newest = list[list.length - 1];
 
     // Distinct senders in speaking order, first names only — like
-    // Gmail's thread row. ("You" arrives pre-labeled from the routes.)
+    // Gmail's thread row.
     const senders: string[] = [];
     const seen = new Set<string>();
     for (const m of list) {
       const k = m.fromEmail.toLowerCase();
       if (seen.has(k)) continue;
       seen.add(k);
-      const raw = m.fromName || m.fromEmail;
-      // "Bates, Rebecca J" is Last-comma-First — the display name is
-      // the token AFTER the comma ("Rebecca"), like Gmail shows it.
-      const source = raw.includes(",")
-        ? (raw.split(",")[1]?.trim() ?? raw)
-        : raw;
-      const first =
-        m.fromName === "You"
-          ? "You"
-          : source.split(/[\s@]+/)[0] || m.fromEmail;
-      senders.push(first);
+      senders.push(m.isYou ? SELF_LABEL : summaryName(m.fromName, m.fromEmail));
     }
 
     out.push({
       ...newest,
+      fromName: newest.isYou
+        ? newest.fromName
+        : outsideDisplayName(newest.fromName) || newest.fromEmail,
       threadCount: list.length,
       threadSenders: senders.length > 1 ? senders.slice(0, 4) : undefined,
     });

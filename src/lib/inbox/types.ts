@@ -31,6 +31,8 @@ export type EmailItem = {
   threadId: string;
   fromEmail: string;
   fromName: string;
+  /** The sender is the signed-in mailbox, decided by address. */
+  isYou?: boolean;
   subject: string;
   snippet: string;
   receivedAt: string;

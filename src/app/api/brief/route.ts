@@ -22,6 +22,7 @@ import { getSenderOverride } from "@/lib/store/senders";
 import { knownSenders } from "@/lib/brain/relationships";
 import { loadPeople } from "@/lib/store/people";
 import { getPersonalContext } from "@/lib/inbox/personal-context";
+import { senderLabel } from "@/lib/v2/view/self-label";
 import { NextResponse, after } from "next/server";
 
 /** Deep enough to cover a real 500+ inbox in one pass */
@@ -141,10 +142,7 @@ export async function POST() {
       const r = decisions.get(m.id);
       return {
         ...m,
-        fromName:
-          m.fromEmail.toLowerCase() === session.email.toLowerCase()
-            ? "You"
-            : m.fromName,
+        ...senderLabel(m, session.email),
         guide: r
           ? buildActionGuideQuick(r, m.subject, m.fromName, m.snippet)
           : undefined,

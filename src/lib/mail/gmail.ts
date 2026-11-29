@@ -5,6 +5,7 @@ import type {
   SendMailInput,
 } from "@/lib/mail/types";
 import { compileGmailSearch, parseMailSearch } from "@/lib/v3/search/parser";
+import { outsideDisplayName } from "@/lib/v2/view/self-label";
 
 export type {
   MailFolder,
@@ -15,8 +16,11 @@ export type {
 
 function parseAddress(raw: string): { name: string; email: string } {
   const m = raw.match(/^(?:"?([^"]*)"?\s)?<?([^>]+@[^>]+)>?$/);
-  if (m) return { name: (m[1] ?? m[2]).trim(), email: m[2].trim() };
-  return { name: raw, email: raw };
+  if (m) {
+    const email = m[2].trim();
+    return { name: outsideDisplayName(m[1]) || email, email };
+  }
+  return { name: outsideDisplayName(raw), email: raw };
 }
 
 function decodeBase64Url(data: string): string {
