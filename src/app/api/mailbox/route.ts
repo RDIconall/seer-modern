@@ -24,6 +24,7 @@ import { makeGmailLabelStore } from "@/lib/mail/seer-labels";
 import { requireMailSession } from "@/lib/mail/session";
 import type { MailFolder, MailMessageListItem } from "@/lib/mail/types";
 import { getSenderOverride } from "@/lib/store/senders";
+import { htmlToText } from "@/lib/v2/intelligence/html-text";
 import { NextResponse, after } from "next/server";
 
 export const maxDuration = 60;
@@ -150,7 +151,7 @@ export async function GET(request: Request) {
                 : await getGraphMessage(session.accessToken, id);
             return (
               msg.textBody ||
-              msg.htmlBody.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+              htmlToText(msg.htmlBody)
             );
           },
           // Superhuman rule: respond NOW, read in the background
