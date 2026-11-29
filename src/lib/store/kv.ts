@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { Redis } from "@upstash/redis";
-import { pgDelete, pgEnabled, pgGet, pgSet } from "@/lib/store/pg";
+import { pgDelete, pgEnabled, pgGet, pgGetMany, pgSet } from "@/lib/store/pg";
 
 /**
  * One storage facade for every Seer memory (accounts, action memory,
@@ -59,6 +59,22 @@ async function redisGet<T>(key: string): Promise<T | null> {
   }
 }
 
+async function redisGetMany<T>(keys: string[]): Promise<Map<string, T>> {
+  const out = new Map<string, T>();
+  const r = getRedis();
+  if (!r || keys.length === 0) return out;
+  try {
+    const raws = await r.mget<(string | null)[]>(keys.map((k) => `seer:${k}`));
+    keys.forEach((key, i) => {
+      const raw = raws[i];
+      if (raw != null) out.set(key, JSON.parse(raw) as T);
+    });
+  } catch (e) {
+    console.error("[seer] redis mget failed:", e instanceof Error ? e.message : e);
+  }
+  return out;
+}
+
 async function redisSet<T>(
   key: string,
   value: T,
@@ -111,6 +127,38 @@ export async function kvGet<T>(key: string): Promise<T | null> {
   }
   if (getRedis()) return redisGet<T>(key);
   return fileGet<T>(key);
+}
+
+/** kvGet for many keys at once; keys without a value are absent from the map. */
+export async function kvGetMany<T>(keys: string[]): Promise<Map<string, T>> {
+  const unique = [...new Set(keys)];
+  if (unique.length === 0) return new Map();
+  if (pgEnabled()) {
+    try {
+      const hits = await pgGetMany<T>(unique);
+      const misses = unique.filter((k) => !hits.has(k));
+      if (misses.length > 0) {
+        for (const [k, v] of await redisGetMany<T>(misses)) {
+          hits.set(k, v);
+          pgSet(k, v).catch(() => {});
+        }
+      }
+      return hits;
+    } catch (e) {
+      console.error("[seer] pg get many failed, falling back:", e instanceof Error ? e.message : e);
+      if (getRedis()) return redisGetMany<T>(unique);
+    }
+  } else if (getRedis()) {
+    return redisGetMany<T>(unique);
+  }
+  const out = new Map<string, T>();
+  await Promise.all(
+    unique.map(async (k) => {
+      const v = await fileGet<T>(k);
+      if (v !== null) out.set(k, v);
+    }),
+  );
+  return out;
 }
 
 export async function kvSet<T>(

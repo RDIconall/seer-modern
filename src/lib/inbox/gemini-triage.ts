@@ -25,6 +25,7 @@ import {
 } from "@/lib/store/action-memory";
 import {
   loadDecisions,
+  loadOverrides,
   saveDecisions,
   type CachedDecision,
 } from "@/lib/store/decision-cache";
@@ -755,6 +756,31 @@ async function geminiBatch(
   return out;
 }
 
+/**
+ * Label fresh grades without ever leaving a grade on a message the user
+ * corrected. A correction stored after the first check writes its own
+ * label after that, but one stored while these labels were in flight may
+ * have been labeled first — so corrections found afterwards are relabeled.
+ */
+async function persistGradeLabels(
+  accountEmail: string,
+  labels: SeerLabelStore,
+  grades: Map<string, CachedDecision>,
+): Promise<void> {
+  const ids = [...grades.keys()];
+  const corrected = await loadOverrides(accountEmail, ids, PROMPT_VERSION);
+  const graded = ids.filter((id) => !corrected.has(id));
+  await labels.persist(
+    graded.map((id) => ({ id, action: grades.get(id)!.action })),
+  );
+  const late = await loadOverrides(accountEmail, graded, PROMPT_VERSION);
+  if (late.size > 0) {
+    await labels.persist(
+      [...late].map(([id, d]) => ({ id, action: d.action })),
+    );
+  }
+}
+
 function toCached(r: AssistantClassifyResult): CachedDecision {
   return {
     action: r.action,
@@ -1428,11 +1454,11 @@ export async function classifyInboxWithAssistant(
         applyMerchantPass(forGemini, bgResults, bgSave);
         if (bgSave.size > 0) {
           await saveDecisions(accountEmail, bgSave).catch(() => {});
-          await labelsRef
-            ?.persist(
-              [...bgSave.entries()].map(([id, d]) => ({ id, action: d.action })),
-            )
-            .catch(() => {});
+          if (labelsRef) {
+            await persistGradeLabels(accountEmail, labelsRef, bgSave).catch(
+              () => {},
+            );
+          }
         }
         if (peopleDirty) await savePeople(accountEmail, people).catch(() => {});
         if (merchantsDirty) {
@@ -1652,11 +1678,9 @@ export async function classifyInboxWithAssistant(
 
   // Save fresh calls as native Gmail labels — reviewed once, never re-paid
   if (extras?.labels && toSave.size > 0) {
-    const labelWrites = [...toSave.entries()].map(([id, d]) => ({
-      id,
-      action: d.action,
-    }));
-    await extras.labels.persist(labelWrites).catch(() => {});
+    await persistGradeLabels(accountEmail, extras.labels, toSave).catch(
+      () => {},
+    );
   }
 
   // A clean load under the current prompt version (nothing left on

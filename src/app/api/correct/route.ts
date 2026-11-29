@@ -2,11 +2,7 @@ import { PROMPT_VERSION } from "@/lib/inbox/gemini-triage";
 import { ACTION_META, type TriageAction } from "@/lib/inbox/classify";
 import { makeGmailLabelStore } from "@/lib/mail/seer-labels";
 import { requireMailSession } from "@/lib/mail/session";
-import {
-  loadDecisions,
-  saveDecisions,
-  type CachedDecision,
-} from "@/lib/store/decision-cache";
+import { saveOverride, type CachedDecision } from "@/lib/store/decision-cache";
 import { NextResponse } from "next/server";
 
 const ALLOWED = new Set<TriageAction>([
@@ -58,9 +54,7 @@ export async function POST(request: Request) {
       ts: Date.now(),
       v: PROMPT_VERSION,
     };
-    // Merge into the cache without clobbering unrelated entries
-    await loadDecisions(session.email, [], PROMPT_VERSION).catch(() => null);
-    await saveDecisions(session.email, new Map([[body.id, decision]]));
+    await saveOverride(session.email, body.id, decision);
 
     if (session.provider === "google") {
       const labels = await makeGmailLabelStore(
