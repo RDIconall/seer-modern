@@ -35,7 +35,7 @@ function shortTime(iso?: string): string {
   return new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
-/** Root function for an orgUnit like "operations — studies — RCD_2818" */
+/** Root function for an orgUnit like "operations — studies — RCD_1001" */
 function orgRoot(orgUnit: string, functions: string[]): string {
   const lower = orgUnit.toLowerCase();
   let best = "";

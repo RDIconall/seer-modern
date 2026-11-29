@@ -104,7 +104,7 @@ import {
 // A bare forward is all quoted history — never blank it to prove a point.
 {
   const bareForward =
-    `<div id="divRplyFwdMsg">From: Priya Vance &lt;priya@lumos.com&gt;</div>` +
+    `<div id="divRplyFwdMsg">From: Priya Vance &lt;priya@kestrel.com&gt;</div>` +
     `<div class="elementToProof">Two extra visits at weeks 12 and 20.</div>`;
   const stripped = stripQuotedHtml(bareForward);
   assert.match(stripped.html, /Two extra visits/);

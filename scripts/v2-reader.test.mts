@@ -1,6 +1,6 @@
 /**
  * Task 7 gate: the chief-of-staff read produces one safe decision plus business
- * yields. Cases mirror the real inbox: Salesforce "ACTION REQUIRED", a Roche
+ * yields. Cases mirror the real inbox: Salesforce "ACTION REQUIRED", a Northwind
  * newsletter that must yield a matter connection before deletion, an HBR article
  * matched to an explicit interest, generic news that yields nothing, a known
  * contact with a request, and an incomplete body.
@@ -64,7 +64,7 @@ try {
   // A real matter row so decision.matter_id (a uuid FK) is valid.
   const matterRow = await db.pool.query<{ id: string }>(
     `insert into seer.matters (account_id, title) values ($1, $2) returning id`,
-    [accountId, "Roche anti-TPO study"],
+    [accountId, "Northwind anti-TPO study"],
   );
   const context: ContextInput = {
     ownDomain: "rditrials.com",
@@ -73,9 +73,9 @@ try {
     matters: [
       {
         id: matterRow.rows[0].id,
-        title: "Roche anti-TPO study",
+        title: "Northwind anti-TPO study",
         codes: [],
-        counterparty: "roche",
+        counterparty: "northwind",
         userAuthored: false,
       },
     ],
@@ -104,20 +104,20 @@ try {
     assert.equal(decision.proposedHome, "delete", "the model's proposal is retained for audit");
   }
 
-  // 2. Roche newsletter — deletable ONLY because the matter connection is
+  // 2. Northwind newsletter — deletable ONLY because the matter connection is
   //    yielded and persisted first. The husk goes; the meaning stays.
   {
     const { conversation, conversationId } = await newConversation(
-      db.pool, accountId, "news-1", "Daily News: FDA clears Roche tests",
-      [message("newsletters@360dx.com", "FDA cleared new Roche anti-TPO study assays this month", "Daily News")],
+      db.pool, accountId, "news-1", "Daily News: FDA clears Northwind tests",
+      [message("newsletters@360dx.com", "FDA cleared new Northwind anti-TPO study assays this month", "Daily News")],
     );
     const decision = await readConversation({
       accountId, conversationId, conversation, context,
       model: modelFor({
-        home: "delete", summary: "Industry newsletter", rationale: "Disposable once the Roche item is captured",
+        home: "delete", summary: "Industry newsletter", rationale: "Disposable once the Northwind item is captured",
         owner: "nobody", obligation: false,
-        yields: [{ kind: "matter_connection", matterRef: "Roche anti-TPO study", headline: "FDA cleared Roche anti-TPO assays" }],
-        evidence: [{ ref: "matter:roche", provenance: "inference" }],
+        yields: [{ kind: "matter_connection", matterRef: "Northwind anti-TPO study", headline: "FDA cleared Northwind anti-TPO assays" }],
+        evidence: [{ ref: "matter:northwind", provenance: "inference" }],
       }),
     });
     // A single shared company/topic word is not matter continuity. The useful
@@ -195,15 +195,15 @@ try {
   //     empty while `matter` decisions exist.
   {
     const { conversation, conversationId } = await newConversation(
-      db.pool, accountId, "matter-1", "Tosoh contract terms",
-      [message("legal@tosoh.com", "We need your countersignature on the amended terms", "Tosoh")],
+      db.pool, accountId, "matter-1", "Litware contract terms",
+      [message("legal@litware.com", "We need your countersignature on the amended terms", "Litware")],
     );
     const decision = await readConversation({
       accountId, conversationId, conversation, context,
       model: modelFor({
-        home: "matter", summary: "Tosoh amendment awaiting countersignature",
+        home: "matter", summary: "Litware amendment awaiting countersignature",
         rationale: "live negotiation", owner: "you", ask: "Countersign the amendment",
-        obligation: true, matterRef: "Tosoh contract amendment", yields: [], evidence: [],
+        obligation: true, matterRef: "Litware contract amendment", yields: [], evidence: [],
       }),
     });
     assert.equal(decision.home, "matter");
@@ -217,14 +217,14 @@ try {
       "select title from seer.matters where id = $1",
       [decision.matterId],
     );
-    assert.equal(created.rows[0].title, "Tosoh contract amendment");
+    assert.equal(created.rows[0].title, "Litware contract amendment");
   }
 
   // 5c. A disposable conversation that touches a LIVE matter must attach its
   //     insight to that matter — the meaning is kept even when the mail goes.
   {
     const { conversation, conversationId } = await newConversation(
-      db.pool, accountId, "news-roche", "Daily News: FDA clears Roche assays",
+      db.pool, accountId, "news-northwind", "Daily News: FDA clears Northwind assays",
       [message("newsletters@360dx.com", "FDA cleared new assays relevant to anti-TPO testing", "Daily News")],
     );
     await readConversation({
@@ -236,8 +236,8 @@ try {
         owner: "nobody", obligation: false,
         yields: [{
           kind: "matter_connection",
-          matterRef: "Roche anti-TPO study",
-          headline: "FDA cleared Roche anti-TPO assays",
+          matterRef: "Northwind anti-TPO study",
+          headline: "FDA cleared Northwind anti-TPO assays",
         }],
         evidence: [],
       }),
@@ -249,7 +249,7 @@ try {
       [conversationId],
     );
     assert.equal(linked.rowCount, 1, "the yield must attach to the matter it names");
-    assert.equal(linked.rows[0].title, "Roche anti-TPO study");
+    assert.equal(linked.rows[0].title, "Northwind anti-TPO study");
   }
 
   // 5d. A model matter guess from an automated notification cannot create a

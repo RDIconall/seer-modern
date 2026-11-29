@@ -145,7 +145,7 @@ stronger than the model.
 
 - Bulk delete still needs a signed delete token.
 - A person answering Cards is `byUser` for trash when habit is delete.
-- Confirm/training never archives Lara’s mail because inference said leave.
+- Confirm/training never archives Riley’s mail because inference said leave.
 - `user-correction` decisions stay law for the read queue.
 
 ## Settings

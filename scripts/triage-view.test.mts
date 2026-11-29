@@ -26,7 +26,7 @@ check("a deep-read matter disposition becomes a promotion candidate", () => {
       emailId: "m1",
       threadId: "t1",
       orgUnit: "sales — new requests",
-      line: "Roche asked for pricing on the anti-TPO study",
+      line: "Northwind asked for pricing on the anti-TPO study",
       messageIds: ["m0", "m1"],
     },
     {
@@ -35,21 +35,21 @@ check("a deep-read matter disposition becomes a promotion candidate", () => {
       version: 4,
       readAt: "2026-08-09T00:00:00Z",
       kind: "pricing request",
-      oneLine: "Roche requested pricing for the anti-TPO study",
-      ask: "Send Roche the anti-TPO pricing",
+      oneLine: "Northwind requested pricing for the anti-TPO study",
+      ask: "Send Northwind the anti-TPO pricing",
       owner: "you",
-      entities: ["Roche"],
+      entities: ["Northwind"],
       org: { unit: "sales — new requests", confidence: 0.95 },
       importance: 2,
       disposition: "matter",
-      matterTitle: "Roche anti-TPO pricing",
-      matterWhy: "Roche is waiting for a priced proposal.",
+      matterTitle: "Northwind anti-TPO pricing",
+      matterWhy: "Northwind is waiting for a priced proposal.",
     },
   );
 
   assert.deepEqual(candidate, {
-    title: "Roche anti-TPO pricing",
-    why: "Roche is waiting for a priced proposal.",
+    title: "Northwind anti-TPO pricing",
+    why: "Northwind is waiting for a priced proposal.",
     orgUnit: "sales — new requests",
     emailIds: ["m0", "m1"],
   });
@@ -117,17 +117,17 @@ check("a promoted read becomes a matter, not a question in Triage", () => {
   const matter = matterFromRead({
     matterId: "read:t1",
     candidate: {
-      title: "Roche anti-TPO pricing",
-      why: "Roche is waiting for a priced proposal.",
+      title: "Northwind anti-TPO pricing",
+      why: "Northwind is waiting for a priced proposal.",
       orgUnit: "sales — new requests",
       emailIds: ["m0", "m1"],
     },
     row: {
       emailId: "m1",
       threadId: "t1",
-      from: "Anna Roche",
-      line: "Anna Roche — pricing for the anti-TPO study",
-      suggestion: "Send Roche the anti-TPO pricing",
+      from: "Anna Northwind",
+      line: "Anna Northwind — pricing for the anti-TPO study",
+      suggestion: "Send Northwind the anti-TPO pricing",
       at: "2026-08-09T00:00:00Z",
       count: 2,
     },
@@ -137,10 +137,10 @@ check("a promoted read becomes a matter, not a question in Triage", () => {
       version: 4,
       readAt: "2026-08-09T00:00:00Z",
       kind: "pricing request",
-      oneLine: "Roche requested pricing",
-      ask: "Send Roche the anti-TPO pricing",
+      oneLine: "Northwind requested pricing",
+      ask: "Send Northwind the anti-TPO pricing",
       owner: "you",
-      entities: ["Roche"],
+      entities: ["Northwind"],
       org: { unit: "sales — new requests", confidence: 0.95 },
       importance: 3,
       disposition: "matter",
@@ -149,8 +149,8 @@ check("a promoted read becomes a matter, not a question in Triage", () => {
   });
 
   assert.equal(matter.id, "read:t1");
-  assert.equal(matter.title, "Roche anti-TPO pricing");
-  assert.equal(matter.nextAction, "Send Roche the anti-TPO pricing");
+  assert.equal(matter.title, "Northwind anti-TPO pricing");
+  assert.equal(matter.nextAction, "Send Northwind the anti-TPO pricing");
   assert.equal(matter.owner, "you");
   assert.equal(matter.status, "active");
   assert.deepEqual(matter.emailIds, ["m0", "m1"]);
@@ -198,12 +198,12 @@ check("a reopened promotion carries the reason it came back", () => {
   const matter = matterFromRead({
     matterId: "read:t3",
     candidate: {
-      title: "Abbott audit follow-up",
-      why: "Abbott replied after the audit closed.",
+      title: "Contoso audit follow-up",
+      why: "Contoso replied after the audit closed.",
       orgUnit: "quality",
       emailIds: ["m3"],
     },
-    row: { emailId: "m3", threadId: "t3", from: "Abbott", line: "Abbott — audit" },
+    row: { emailId: "m3", threadId: "t3", from: "Contoso", line: "Contoso — audit" },
     reopenedBecause: "New mail after you closed this (done)",
     at: "2026-08-09T01:00:00Z",
   });
@@ -280,12 +280,12 @@ check("a digest theme clears only its own conversations", () => {
 
 check("reopening restores the settled snapshot to active matters once", () => {
   const matter = {
-    id: "roche-pricing",
-    title: "Roche pricing",
+    id: "northwind-pricing",
+    title: "Northwind pricing",
     category: "sales",
     orgUnit: "sales — new requests",
     people: [],
-    narrative: "Roche is waiting for pricing.",
+    narrative: "Northwind is waiting for pricing.",
     nextAction: "Send pricing",
     owner: "you",
     urgency: 2,
@@ -303,7 +303,7 @@ check("reopening restores the settled snapshot to active matters once", () => {
   };
   const restored = restoreClosureMatter(brief as never, {
     matterId: matter.id,
-    titleTokens: ["roche", "pricing"],
+    titleTokens: ["northwind", "pricing"],
     threadIds: ["t1"],
     closedAt: "2026-08-09T00:00:00Z",
     reason: "done",
@@ -315,7 +315,7 @@ check("reopening restores the settled snapshot to active matters once", () => {
   assert.equal(
     restoreClosureMatter(restored, {
       matterId: matter.id,
-      titleTokens: ["roche", "pricing"],
+      titleTokens: ["northwind", "pricing"],
       threadIds: ["t1"],
       closedAt: "2026-08-09T00:00:00Z",
       reason: "done",

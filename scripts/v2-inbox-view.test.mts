@@ -44,16 +44,16 @@ try {
   );
 
   const matterRow = await db.pool.query<{ id: string }>(
-    "insert into seer.matters (account_id, title, org_unit) values ($1, 'Roche anti-TPO', 'sales') returning id",
+    "insert into seer.matters (account_id, title, org_unit) values ($1, 'Northwind anti-TPO', 'sales') returning id",
     [accountId],
   );
   const matterId = matterRow.rows[0].id;
   await db.pool.query(
-    "update seer.matters set short_title = 'Roche ADLM pricing', short_title_source = 'inferred', short_title_version = 1 where id = $1",
+    "update seer.matters set short_title = 'Northwind ADLM pricing', short_title_source = 'inferred', short_title_version = 1 where id = $1",
     [matterId],
   );
 
-  const cMatter = await addConversation(db.pool, accountId, "p-matter", "Pricing", "buyer@roche.com");
+  const cMatter = await addConversation(db.pool, accountId, "p-matter", "Pricing", "buyer@northwind.com");
   const cRecord = await addConversation(db.pool, accountId, "p-record", "Invoice", "billing@x.com");
   const cDelete = await addConversation(db.pool, accountId, "p-delete", "Newsletter", "news@x.com");
   const cUndecided = await addConversation(db.pool, accountId, "p-undecided", "Maybe", "who@x.com");
@@ -62,7 +62,7 @@ try {
     accountId, conversationId: cMatter, home: "matter", proposedHome: "matter",
     summary: "Live pricing negotiation", rationale: "ongoing", owner: "you",
     matterId, vetoReasons: [],
-    yields: [{ kind: "matter_connection", matterRef: "Roche anti-TPO", headline: "Pricing moved" }],
+    yields: [{ kind: "matter_connection", matterRef: "Northwind anti-TPO", headline: "Pricing moved" }],
     evidence: [],
   });
   await saveDecision({
@@ -117,7 +117,7 @@ try {
 
   // The counterparty still rides along on the row — shown, never grouping.
   assert.equal(view.safeToDelete[0].counterparty, "X");
-  assert.equal(view.atlas[0].conversations[0].counterparty, "Roche");
+  assert.equal(view.atlas[0].conversations[0].counterparty, "Northwind");
 
   // THE CASE: the same counterparty in two parts of the business must group
   // apart. Filing by sender domain would put these in one pile.
@@ -309,7 +309,7 @@ try {
         dueDate?: string | null;
       };
   assert.equal(detailMatter.yields.some((yieldRow) => yieldRow.headline === "Pricing moved"), false);
-  assert.equal(detailMatter.shortTitle, "Roche ADLM pricing");
+  assert.equal(detailMatter.shortTitle, "Northwind ADLM pricing");
   assert.equal(detailMatter.summary, "Current pricing ask");
   assert.equal(detailMatter.nextAction, "Confirm the revised pricing by Friday");
   assert.equal(detailMatter.owner, "team");
@@ -318,12 +318,12 @@ try {
   // The person's own wording for the next step beats Seer's reading of it.
   await db.pool.query("update seer.matters set next_step_user = $2 where id = $1", [
     matterId,
-    "Call Roche before confirming",
+    "Call Northwind before confirming",
   ]);
   const editedView = await buildInboxView(accountId, "google");
   const editedMatter = editedView.atlas.find((matter) => matter.matterId === matterId) as
     | (typeof editedView.atlas)[number] & { nextAction?: string };
-  assert.equal(editedMatter.nextAction, "Call Roche before confirming");
+  assert.equal(editedMatter.nextAction, "Call Northwind before confirming");
 
   console.log("v2-inbox-view: OK");
 } finally {

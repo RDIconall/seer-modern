@@ -2,8 +2,8 @@
 -- Functions: the sections of the user's whiteboard.
 --
 -- A matter already records WHO it is with (org_unit, the counterparty). That is
--- the wrong axis for the board: "Roche stability fixes", "Roche MyBuy" and
--- "Roche procurement" are software, sales and business development — three
+-- the wrong axis for the board: "Northwind stability fixes", "Northwind MyBuy" and
+-- "Northwind procurement" are software, sales and business development — three
 -- different parts of the business that happen to share a counterparty. The
 -- whiteboard is organised by the part of the business, so a matter needs that
 -- too.

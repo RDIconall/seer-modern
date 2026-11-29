@@ -464,24 +464,24 @@ at (exact codes, amounts, dates, headers).
 
 ---
 
-## 25. Duplicates and unthreaded matters — Abbott
+## 25. Duplicates and unthreaded matters — Contoso
 
 **You:** *(screenshot)*
 
 > There's still a lot of duplicates and matters aren't getting threaded.
-> Look at the Abbott pediatric one
+> Look at the Contoso pediatric one
 
 **Seer:**
 
 Found two real bugs against your live inbox. Filing was message by
 message, so a six-reply thread became six near-identical rows; and
 matters were clustered in chunks split by importance, scattering
-Abbott's conversations across five model calls so none saw enough to
+Contoso's conversations across five model calls so none saw enough to
 recognize the matter. Fixed both: everything now reasons in
 conversations, chunks are packed by relationship (same counterparty or
 study code, same call), and matters merge on identity — same id, same
 title words, or a shared conversation. Verified on the live 509-message
-inbox: Abbott went from 14 loose rows to one matter of 8 conversations;
+inbox: Contoso went from 14 loose rows to one matter of 8 conversations;
 filed rows 453 → 257; zero threads in two matters; coverage 509 of 509.
 
 ---
@@ -583,7 +583,7 @@ The working definition given to the model is the opening of the
 clustering prompt: cluster the kept inbox into matters (ongoing threads
 of work life), matters are the top-level unit and everything else is a
 facet on them, one matter per real-world concern, not per email. Since
-the Abbott fix, the granularity rule is explicit: the concern is usually
+the Contoso fix, the granularity rule is explicit: the concern is usually
 the counterparty's program, not the individual request.
 
 **What a matter carries:** a stable id and title, plus `narrative` (one

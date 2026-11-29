@@ -52,7 +52,7 @@ const THREADS: Record<string, { id: string; messages: ReturnType<typeof gmailMes
   },
   c2: {
     id: "c2",
-    messages: [gmailMessage("c2-m1", 1_600_000_100_000, "vendor@roche.com", "Roche pricing")],
+    messages: [gmailMessage("c2-m1", 1_600_000_100_000, "vendor@northwind.com", "Northwind pricing")],
   },
   c3: {
     id: "c3",
@@ -93,7 +93,7 @@ const mockFetch = (async (url: string, init?: RequestInit) => {
     const q = new URL(u).searchParams;
     const query = q.get("q") ?? "";
     const pageToken = q.get("pageToken");
-    if (query.includes("Roche")) {
+    if (query.includes("Northwind")) {
       return json({ threads: [{ id: "c2" }], resultSizeEstimate: 1 });
     }
     if (query.includes("in:sent")) {
@@ -162,7 +162,7 @@ async function makeHarness(): Promise<ContractHarness> {
     }),
     threadId: "c0",
     partialFailThreadId: "c1",
-    searchTerm: "Roche",
+    searchTerm: "Northwind",
     expectedInboxTotal: 3,
     expectedSentTotal: 2,
     expectedTrashTotal: 1,

@@ -154,7 +154,7 @@ function harness(outputs: Partial<Record<RoutedTier, ReadResult>>) {
     yields: [
       {
         kind: "matter_connection",
-        matterRef: "Roche anti-TPO",
+        matterRef: "Northwind anti-TPO",
         headline: "New pricing",
       },
     ],

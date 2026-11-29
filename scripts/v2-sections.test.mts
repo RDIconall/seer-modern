@@ -1,7 +1,7 @@
 /**
  * Gate: the whiteboard groups by the PART OF THE BUSINESS, not the counterparty.
  *
- * This is the distinction the board exists for. Three Roche matters — a
+ * This is the distinction the board exists for. Three Northwind matters — a
  * software fix, a purchase order, an invoice — belong in three different
  * sections. Grouping them by counterparty would put them in one pile and lose
  * the shape of the business, which is exactly what the previous flat Atlas did.
@@ -30,9 +30,9 @@ const registry = ["sales — leads", "software", "finance (ar/ap)"];
 {
   const sections = groupIntoSections(
     [
-      matter("Roche stability fixes", "software", "roche"),
-      matter("Roche MyBuy purchase order", "sales — leads", "roche"),
-      matter("Roche invoice query", "finance (ar/ap)", "roche"),
+      matter("Northwind stability fixes", "software", "northwind"),
+      matter("Northwind MyBuy purchase order", "sales — leads", "northwind"),
+      matter("Northwind invoice query", "finance (ar/ap)", "northwind"),
     ],
     registry,
   );

@@ -6,9 +6,11 @@ import type {
 } from "@/lib/v2/view/types";
 
 /**
- * A representative view, shaped like the real account: work for one
- * counterparty spread across several parts of the business, a long tail of
- * disposable mail, and a handful the safety layer refused to delete.
+ * A representative view at realistic density: work for one counterparty
+ * spread across several parts of the business, a long tail of disposable
+ * mail, and a handful the safety layer refused to delete. Every company,
+ * person, code, and address here is invented; this file is committed source.
+ * Keep it that way — never paste real mail into it.
  */
 
 const functions = [
@@ -30,8 +32,8 @@ const functions = [
 /** Filler so the board is seen at something like real density. */
 const filler = (section: string, titles: string[]): MatterCard[] =>
   titles.map((title) =>
-    matter(title, section, section.includes("—") ? "roche" : "internal", [
-      row(title, "Amy Staedtler", "One thread.", section, "Internal", 12),
+    matter(title, section, section.includes("—") ? "northwind" : "internal", [
+      row(title, "Morgan Ellis", "One thread.", section, "Internal", 12),
     ]),
   );
 
@@ -107,110 +109,110 @@ const matter = (
 
 const atlas: MatterCard[] = [
   matter(
-    "Roche RD007704 Gabapentin stability extension",
+    "Northwind RD001234 stability extension",
     "operations — studies",
-    "roche",
+    "northwind",
     [
       row(
         "RE: RMS Amendment #01 to SOW #003",
-        "Sandra Yasavul",
+        "Dana Whitfield",
         "Amendment needs countersignature before the extension starts.",
         "operations — studies",
-        "Roche",
+        "Northwind",
         3,
       ),
       row(
         "Stability pull schedule Q3",
-        "Jodi Lorenz",
+        "Casey Noor",
         "Pull points confirmed for August and September.",
         "operations — studies",
-        "Roche",
+        "Northwind",
         26,
       ),
     ],
     "Amendment awaiting your countersignature",
   ),
   matter(
-    "Roche RCD_2904 Anti-TPO sample collection",
+    "Northwind RCD_1003 Anti-TPO sample collection",
     "operations — studies",
-    "roche",
+    "northwind",
     [
       row(
-        "Project Update: RCD_2904 Anti-TPO",
-        "Sandra Yasavul",
+        "Project Update: RCD_1003 Anti-TPO",
+        "Dana Whitfield",
         "CRF and database due before 14 August.",
         "operations — studies",
-        "Roche",
+        "Northwind",
         8,
       ),
     ],
     "Deliverables due 14 August",
   ),
   matter(
-    "Roche IgG plasma sourcing event",
+    "Northwind IgG plasma sourcing event",
     "sales — new requests",
-    "roche",
+    "northwind",
     [
       row(
-        "ACTION: Invitation to participate in event TZC0426",
-        "Roche myBuy",
+        "ACTION: Invitation to participate in event TZC9001",
+        "Northwind myBuy",
         "Bid response due through the sourcing portal by 31 August.",
         "sales — new requests",
-        "Roche",
+        "Northwind",
         12,
       ),
       row(
         "Response time revised for event Vitamin D2",
-        "Roche myBuy",
+        "Northwind myBuy",
         "Deadline moved to 30 August.",
         "sales — new requests",
-        "Roche",
+        "Northwind",
         30,
       ),
     ],
     "Bid due 31 August",
   ),
   matter(
-    "Roche RDI phase 2 pricing",
+    "Northwind RDI phase 2 pricing",
     "sales — contracting",
-    "roche",
+    "northwind",
     [
       row(
         "Phase 2 pricing schedule",
-        "Akhila Kode",
+        "Jordan Pike",
         "Pricing schedule returned with two open line items.",
         "sales — contracting",
-        "Roche",
+        "Northwind",
         50,
       ),
     ],
   ),
   matter(
-    "Roche Diagnostics PO acknowledgement P002003098",
+    "Northwind Diagnostics PO acknowledgement PO-1001",
     "finance (ar/ap)",
-    "roche",
+    "northwind",
     [
       row(
-        "PO acknowledgement P002003098",
-        "Roche Vendor Portal",
+        "PO acknowledgement PO-1001",
+        "Northwind Vendor Portal",
         "Purchase order acknowledged; invoice on 30-day terms.",
         "finance (ar/ap)",
-        "Roche",
+        "Northwind",
         70,
       ),
     ],
   ),
   matter(
-    "Advarra IRB ICF review — RCD_2850 Ju Dong Yang study",
+    "Ridgeline IRB ICF review — RCD_1002 Hana Cho study",
     "quality",
-    "advarra",
+    "ridgeline",
     [
       row(
-        "CIRBI: Continuing Review 10 Day Notice",
-        "no-reply@advarracloud.com",
-        "Continuing review due in CIRBI before 19 August.",
+        "ReviewHub: Continuing Review 10 Day Notice",
+        "no-reply@example.com",
+        "Continuing review due in ReviewHub before 19 August.",
         "quality",
-        "Advarra",
+        "Ridgeline",
         6,
       ),
     ],
@@ -219,26 +221,26 @@ const atlas: MatterCard[] = [
   matter(
     "Canadian startup CRO monitoring lead",
     "sales — leads",
-    "bizdevlabs",
+    "bluepeaklabs",
     [
       row(
         "Intro — monitoring capacity",
-        "Phillip Haarhoff",
+        "Owen Marsh",
         "Wants a call about monitoring capacity for a phase 1 study.",
         "sales — leads",
-        "Bizdevlabs",
+        "Bluepeaklabs",
         20,
       ),
     ],
   ),
   matter(
-    "Lucianne Hill EA recruiting process",
+    "Nora Quinn EA recruiting process",
     "recruiting",
     "internal",
     [
       row(
         "EA candidate shortlist",
-        "Amy Staedtler",
+        "Morgan Ellis",
         "Three candidates ready for your first-round calls.",
         "recruiting",
         "Internal",
@@ -253,7 +255,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "Dashboard redesign scope",
-        "Rob Ribelin",
+        "Sam Ortega",
         "Scope agreed; estimate to follow this week.",
         "systems (it)",
         "Internal",
@@ -262,16 +264,16 @@ const atlas: MatterCard[] = [
     ],
   ),
   matter(
-    "SCORR Lumos embedded awards quote",
+    "Halcyon Kestrel embedded awards quote",
     "marketing",
-    "scorrmarketing",
+    "halcyonmarketing",
     [
       row(
         "Embedded awards quote",
-        "Renae Pacha",
+        "Lena Brooks",
         "Quote returned for the awards placement.",
         "marketing",
-        "Scorrmarketing",
+        "Halcyonmarketing",
         60,
       ),
     ],
@@ -280,62 +282,62 @@ const atlas: MatterCard[] = [
 
 atlas.push(
   ...filler("operations — studies", [
-    "Tosoh AIA-CL300 white paper review",
-    "Study RCD_2850 IRB submissions and ICF review",
-    "Advarra CIRBI study approvals and notices",
-    "Roche study RD006873 consolidated budget",
-    "TGRP32 study operations and DMP review",
-    "Roche TIB sample collection protocol",
-    "Bond Trials lead ingestion setup",
-    "Everolimus study site leadership",
+    "Litware AIA-CL300 white paper review",
+    "Study RCD_1002 IRB submissions and ICF review",
+    "Ridgeline ReviewHub study approvals and notices",
+    "Northwind study RD005678 consolidated budget",
+    "TGRP10 study operations and DMP review",
+    "Northwind TIB sample collection protocol",
+    "Trial-lead ingestion setup",
+    "Compound B study site leadership",
   ]),
   ...filler("sales — new requests", [
-    "Abbott Diagnostics specimen and sample requests",
-    "Sekisui Strep A sample request",
-    "Siemens Healthineers specimen quotes",
-    "Golden West specimen quote requests",
-    "Roche biospecimen meeting schedule",
+    "Contoso Diagnostics specimen and sample requests",
+    "Fabrikam Strep A sample request",
+    "Tailspin Health specimen quotes",
+    "Adventure Works specimen quote requests",
+    "Northwind biospecimen meeting schedule",
     "Neurology clinical study opportunity outreach",
-    "Werfen clinical study feasibility",
-    "Abbott AMH study synopsis review",
-    "ITM Isotope Technologies meeting dial-in",
-    "Veritus Research sales inquiry",
-    "NanoMosaic POD assay proposal",
+    "Proseware clinical study feasibility",
+    "Contoso AMH study synopsis review",
+    "Isotope supplier meeting dial-in",
+    "Wide World Research sales inquiry",
+    "Coho Bio POD assay proposal",
   ]),
   ...filler("sales — contracting", [
-    "Roche RCD_2818 Transplant Mass Spec proposal",
-    "Roche Diagnostics PO P002003098 acknowledgement",
-    "Thermo Fisher ELIA GAD65 sample pricing",
-    "Liftric NDA execution and software partnership",
-    "CUHK supplier registration portal submission",
+    "Northwind RCD_1001 Transplant Mass Spec proposal",
+    "Northwind Diagnostics PO PO-1001 acknowledgement",
+    "Wingtip Labs ELIA GAD65 sample pricing",
+    "Lucerne NDA execution and software partnership",
+    "University supplier registration portal submission",
     "Customer agreement legal review",
-    "Lumos change order legal review",
-    "Cepheid Information Security Terms",
+    "Kestrel change order legal review",
+    "Adatum Information Security Terms",
   ]),
   ...filler("systems (it)", [
     "Salesforce domain ownership verification",
     "Bill.com and Workable system access",
     "HIPAA compliance platform evaluation",
-    "Salesforce contract #04357301 renewal decision",
-    "Laserfiche software subscription renewal",
-    "Synology backup hardware procurement",
-    "Definitive Healthcare H2 integration rollout",
+    "Salesforce contract #1001 renewal decision",
+    "Document management subscription renewal",
+    "Backup hardware procurement",
+    "Meridian Data H2 integration rollout",
   ]),
   ...filler("recruiting", [
-    "Clinical Data Manager candidate Sravya Buddha",
+    "Clinical Data Manager candidate Asha Iyer",
     "Senior controller candidate evaluation",
-    "Project Controller candidate Habib Masso referral",
-    "Sadanand Palekar recruiting referral",
+    "Project Controller candidate Felix Park referral",
+    "Victor Hale recruiting referral",
   ]),
   ...filler("quality", [
     "Quality Management System SOPs, CAPAs, and CAP inspection updates",
-    "Abbott post-audit reaudit scheduling",
+    "Contoso post-audit reaudit scheduling",
   ]),
-  ...filler("board", ["Goodwin Law RDI incentive equity structuring"]),
-  ...filler("hr", ["CSUN biology student partnership and recruiting outreach"]),
+  ...filler("board", ["Outside counsel incentive equity structuring"]),
+  ...filler("hr", ["University biology student partnership and recruiting outreach"]),
   ...filler("finance (ar/ap)", [
     "RDI unpaid bills approval and financial updates",
-    "GJ King 2025 K-1 distribution",
+    "Partnership 2025 K-1 distribution",
   ]),
 );
 
@@ -372,7 +374,7 @@ const safeToDelete: DeleteRow[] = [
   ),
   deletable(
     row(
-      "Daily News: Grail Preparing for FDA Advisory Committee",
+      "Daily News: Diagnostics industry roundup",
       "360Dx",
       "Industry newsletter, nothing specific to you.",
       "marketing",
@@ -382,11 +384,11 @@ const safeToDelete: DeleteRow[] = [
   ),
   deletable(
     row(
-      "ej@rditrials.com accepted your group invite",
-      "Dashlane",
+      "jamie@example.com accepted your group invite",
+      "Vaultly",
       "System notification confirming a completed action.",
       "systems (it)",
-      "Dashlane",
+      "Vaultly",
       18,
     ),
   ),
@@ -395,23 +397,23 @@ const safeToDelete: DeleteRow[] = [
 const undecided: ConversationRow[] = [
   row(
     "Missed you — ADLM",
-    "Zeke Misner",
+    "Theo Grant",
     "Networking follow-up from a vendor; no active matter.",
     "sales — leads",
-    "Medixteam",
+    "Staffwell",
     22,
   ),
   row(
     "Resume of a friend's niece",
-    "Sadanand Palekar",
+    "Victor Hale",
     "Personal referral for a candidate.",
     "recruiting",
     "Other",
     28,
   ),
   row(
-    "Notice of Cepheid Information Security Terms",
-    "Amy Staedtler",
+    "Notice of Adatum Information Security Terms",
+    "Morgan Ellis",
     "Needs a decision on who leads the response.",
     "quality",
     "Internal",
@@ -429,18 +431,18 @@ const records: ConversationRow[] = [
     16,
   ),
   row(
-    "Executed NDA — Sekisui",
-    "Robert Acorn",
+    "Executed NDA — Fabrikam",
+    "Ian Calloway",
     "Countersigned NDA returned.",
     "sales — contracting",
-    "Sekisuidiagnostics",
+    "Fabrikamdiagnostics",
     44,
   ),
 ];
 
 export const sampleView: InboxView = {
   asOf: new Date().toISOString(),
-  coverage: { providerTotal: 439, stored: 354, read: 354, pending: 0 },
+  coverage: { providerTotal: 400, stored: 320, read: 320, pending: 0 },
   atlas,
   sections: functions
     .map((name) => ({

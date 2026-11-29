@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { isV2Enabled } from "../src/lib/v2/session.ts";
 
 assert.equal(
-  isV2Enabled("claire@rditrials.com"),
+  isV2Enabled("avery@rditrials.com"),
   true,
   "an RDI account is on the V3 client",
 );

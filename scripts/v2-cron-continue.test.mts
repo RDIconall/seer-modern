@@ -16,9 +16,9 @@ assert.equal(shouldContinueRead({ decided: 4, skipped: "lease" }), false);
 
 assert.equal(
   shouldContinueSync([
-    { email: "lara@example.com", outbox: { drained: 0 } },
+    { email: "riley@example.com", outbox: { drained: 0 } },
     {
-      email: "lara@example.com",
+      email: "riley@example.com",
       folder: "inbox",
       pages: 8,
       backfillComplete: false,
@@ -30,9 +30,9 @@ assert.equal(
 
 assert.equal(
   shouldContinueSync([
-    { email: "lara@example.com", outbox: { drained: 0 } },
+    { email: "riley@example.com", outbox: { drained: 0 } },
     {
-      email: "lara@example.com",
+      email: "riley@example.com",
       folder: "inbox",
       pages: 3,
       backfillComplete: true,
@@ -45,7 +45,7 @@ assert.equal(
 assert.equal(
   shouldContinueSync([
     {
-      email: "lara@example.com",
+      email: "riley@example.com",
       folder: "inbox",
       pages: 2,
       error: "graph 429",
@@ -57,7 +57,7 @@ assert.equal(
 assert.equal(
   shouldContinueSync([
     {
-      email: "lara@example.com",
+      email: "riley@example.com",
       folder: "inbox",
       pages: 0,
       backfillComplete: false,

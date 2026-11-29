@@ -56,9 +56,9 @@ async function seedConversation(
     matterId: "m1",
     ask: "Send the redlines",
     summary: "",
-    userStep: "  Call Roche first  ",
+    userStep: "  Call Northwind first  ",
   });
-  assert.equal(edited.text, "Call Roche first", "the person's wording beats Seer's");
+  assert.equal(edited.text, "Call Northwind first", "the person's wording beats Seer's");
   assert.equal(edited.source, "user");
 
   const informational = nextStepFor({
@@ -154,21 +154,21 @@ try {
       priority: 0,
     });
 
-  const roche = await matterRow("Roche contract");
+  const northwind = await matterRow("Northwind contract");
   const quality = await matterRow("Deviation DV-0412", "Sign the CAPA form");
 
-  // Roche's oldest email is the oldest in the inbox; a lone digest sits between
+  // Northwind's oldest email is the oldest in the inbox; a lone digest sits between
   // its newer emails, so only grouping by matter can keep them together.
-  const r1 = await seedConversation(db.pool, accountId, "p-roche-1", "Roche v1", "2026-08-01T10:00:00Z");
+  const r1 = await seedConversation(db.pool, accountId, "p-northwind-1", "Northwind v1", "2026-08-01T10:00:00Z");
   const digest = await seedConversation(db.pool, accountId, "p-digest", "Weekly digest", "2026-08-05T10:00:00Z");
-  const r2 = await seedConversation(db.pool, accountId, "p-roche-2", "Roche v2", "2026-08-09T10:00:00Z");
+  const r2 = await seedConversation(db.pool, accountId, "p-northwind-2", "Northwind v2", "2026-08-09T10:00:00Z");
   const q1 = await seedConversation(db.pool, accountId, "p-q-1", "DV-0412 opened", "2026-08-03T10:00:00Z");
   const q2 = await seedConversation(db.pool, accountId, "p-q-2", "DV-0412 CAPA", "2026-08-10T10:00:00Z");
   const receipt = await seedConversation(db.pool, accountId, "p-receipt", "Invoice paid", "2026-08-07T10:00:00Z");
   const unread = await seedConversation(db.pool, accountId, "p-new", "Not read yet", "2026-08-11T10:00:00Z");
 
-  await decide(r1, "matter", { matterId: roche, ask: "Send redlines to Roche legal" });
-  await decide(r2, "matter", { matterId: roche, ask: "Send redlines to Roche legal" });
+  await decide(r1, "matter", { matterId: northwind, ask: "Send redlines to Northwind legal" });
+  await decide(r2, "matter", { matterId: northwind, ask: "Send redlines to Northwind legal" });
   await decide(q1, "matter", { matterId: quality, ask: "Approve CAPA plan" });
   await decide(q2, "matter", { matterId: quality, ask: "Approve CAPA plan" });
   await decide(digest, "delete", { summary: "Promotional digest" });
@@ -182,8 +182,8 @@ try {
   assert.deepEqual(
     view.rows.map((r) => r.subject),
     [
-      "Roche v2", // group 1: Roche (oldest email Aug 1), newest first inside
-      "Roche v1",
+      "Northwind v2", // group 1: Northwind (oldest email Aug 1), newest first inside
+      "Northwind v1",
       "DV-0412 CAPA", // group 2: quality (oldest email Aug 3)
       "DV-0412 opened",
       "Weekly digest", // Aug 5
@@ -193,14 +193,14 @@ try {
     "groups run oldest first and a matter's emails stay together",
   );
 
-  const [rocheNewest, , qualityNewest] = view.rows;
-  assert.equal(rocheNewest.matterId, roche);
-  assert.equal(rocheNewest.groupKey, `m:${roche}`);
-  assert.equal(rocheNewest.groupAt, "2026-08-01T10:00:00.000Z", "group age is its oldest email");
-  assert.equal(view.rows[1].groupAt, rocheNewest.groupAt);
-  assert.deepEqual(rocheNewest.nextStep, {
+  const [northwindNewest, , qualityNewest] = view.rows;
+  assert.equal(northwindNewest.matterId, northwind);
+  assert.equal(northwindNewest.groupKey, `m:${northwind}`);
+  assert.equal(northwindNewest.groupAt, "2026-08-01T10:00:00.000Z", "group age is its oldest email");
+  assert.equal(view.rows[1].groupAt, northwindNewest.groupAt);
+  assert.deepEqual(northwindNewest.nextStep, {
     verb: null,
-    text: "Send redlines to Roche legal",
+    text: "Send redlines to Northwind legal",
     source: "seer",
   });
   assert.equal(qualityNewest.nextStep.text, "Sign the CAPA form", "an edited step wins");
@@ -231,8 +231,8 @@ try {
   await db.pool.query("update seer.conversations set folders = array['trash']::text[] where id = $1", [r1]);
   const after = await getMailboxView(accountId, "inbox", 50, undefined, "matter");
   assert.equal(after.rows[0].subject, "DV-0412 CAPA", "quality (Aug 3) is now the oldest group");
-  const rocheAfter = after.rows.find((r) => r.subject === "Roche v2");
-  assert.equal(rocheAfter?.groupAt, "2026-08-09T10:00:00.000Z");
+  const northwindAfter = after.rows.find((r) => r.subject === "Northwind v2");
+  assert.equal(northwindAfter?.groupAt, "2026-08-09T10:00:00.000Z");
 
   // Other sorts are untouched.
   const dated = await getMailboxView(accountId, "inbox", 50, undefined, "date");

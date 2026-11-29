@@ -20,11 +20,11 @@ const brief = {
   matters: [
     {
       id: "m1",
-      title: "Roche anti-TPO pricing",
+      title: "Northwind anti-TPO pricing",
       category: "read",
       orgUnit: "sales — new requests",
       people: [],
-      narrative: "Roche is waiting on pricing.",
+      narrative: "Northwind is waiting on pricing.",
       nextAction: "Send pricing",
       owner: "you",
       urgency: 3,
@@ -32,10 +32,10 @@ const brief = {
         {
           id: "e1",
           threadId: "t1",
-          from: "Anna Roche",
-          fromEmail: "anna@roche.com",
+          from: "Anna Northwind",
+          fromEmail: "anna@northwind.com",
           subject: "Pricing request — anti-TPO study",
-          line: "Anna Roche — pricing for anti-TPO",
+          line: "Anna Northwind — pricing for anti-TPO",
           suggestion: "Send pricing",
           at: "2026-08-08T10:00:00Z",
           count: 3,
@@ -104,7 +104,7 @@ check("every placement appears, one row per conversation", () => {
 
 check("a matter row carries its title, function and message count", () => {
   const row = buildExportRows(brief)[0];
-  assert.equal(row.group, "Roche anti-TPO pricing");
+  assert.equal(row.group, "Northwind anti-TPO pricing");
   assert.equal(row.category, "sales");
   assert.equal(row.orgUnit, "sales — new requests");
   assert.equal(row.messages, 3);
@@ -127,8 +127,8 @@ check("every row carries the native from name, from email and subject", () => {
   const rows = buildExportRows(brief);
   const [matter, record, del] = rows;
 
-  assert.equal(matter.fromName, "Anna Roche");
-  assert.equal(matter.fromEmail, "anna@roche.com");
+  assert.equal(matter.fromName, "Anna Northwind");
+  assert.equal(matter.fromEmail, "anna@northwind.com");
   assert.equal(matter.subject, "Pricing request — anti-TPO study");
 
   assert.equal(record.fromName, "Audit Team");

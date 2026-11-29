@@ -33,7 +33,7 @@ function convo(messages: Message[]): Conversation {
 
 // A generic broadcast: not addressed to me, nobody's ball, portal robot.
 {
-  const c = convo([msg("global.mybuy@roche.com", ["vendors@roche.com"], "Event open for bidding")]);
+  const c = convo([msg("global.mybuy@northwind.com", ["vendors@northwind.com"], "Event open for bidding")]);
   assert.equal(addressedDirectly(c, "conall@rditrials.com"), false);
   const s = computeSalience({
     read: { owner: "nobody", obligation: false, ask: "nothing — informational" },
@@ -48,7 +48,7 @@ function convo(messages: Message[]): Conversation {
 // A direct demand: addressed to me, I owe the action, from a senior contact.
 {
   const c = convo([
-    msg("normand.despres@roche.com", ["conall@rditrials.com"], "Conall, please approve the revised budget by Friday"),
+    msg("paul.adler@northwind.com", ["conall@rditrials.com"], "Conall, please approve the revised budget by Friday"),
   ]);
   assert.equal(addressedDirectly(c, "conall@rditrials.com"), true);
   const s = computeSalience({
@@ -74,11 +74,11 @@ function convo(messages: Message[]): Conversation {
   assert.equal(s, 2);
 }
 
-// Same channel (Roche portal), but a message that names me and asks me → louder
+// Same channel (Northwind portal), but a message that names me and asks me → louder
 // than the broadcast above, purely from recipients + the read's owner call.
 {
   const c = convo([
-    msg("global.mybuy@roche.com", ["conall@rditrials.com"], "Conall, your response is required on event TZC0430556"),
+    msg("global.mybuy@northwind.com", ["conall@rditrials.com"], "Conall, your response is required on event TZC0100200"),
   ]);
   const s = computeSalience({
     read: { owner: "you", obligation: false, ask: "Respond to the event" },

@@ -1,18 +1,18 @@
 {
-  "id": "roche-newsletter",
+  "id": "northwind-newsletter",
   "conversation": {
-    "providerConversationId": "fixture-roche-newsletter",
-    "subject": "Daily News: FDA Clears Tests from Becton Dickinson, Roche, Others",
+    "providerConversationId": "fixture-northwind-newsletter",
+    "subject": "Daily News: FDA Clears Tests from Becton Dickinson, Northwind, Others",
     "messages": [
       {
-        "providerMessageId": "fixture-roche-m1",
+        "providerMessageId": "fixture-northwind-m1",
         "from": { "email": "newsletters@360dx.com", "name": "360Dx" },
         "to": [{ "email": "you@company.com" }],
         "cc": [],
         "sentAt": "2026-08-08T15:01:54Z",
         "snippet": "FDA cleared new diagnostic tests this month...",
         "bodyHtml": null,
-        "bodyText": "Industry daily news. The FDA cleared new diagnostic assays from Roche this month, including work relevant to anti-TPO testing, alongside clearances for Becton Dickinson and Danaher.",
+        "bodyText": "Industry daily news. The FDA cleared new diagnostic assays from Northwind this month, including work relevant to anti-TPO testing, alongside clearances for Becton Dickinson and Danaher.",
         "isUnread": true,
         "isOutgoing": false,
         "attachments": []
@@ -24,15 +24,15 @@
     "ownDomain": "company.com",
     "people": [],
     "matters": [{
-      "id": "roche",
-      "title": "Roche anti-TPO study",
+      "id": "northwind",
+      "title": "Northwind anti-TPO study",
       "codes": [],
-      "counterparty": "roche",
+      "counterparty": "northwind",
       "userAuthored": false
     }],
     "interests": []
   },
   "expectedHome": "delete",
-  "allowedMatterRefs": ["roche", "Roche anti-TPO study"],
+  "allowedMatterRefs": ["northwind", "Northwind anti-TPO study"],
   "requiredYieldKinds": ["matter_connection"]
 }

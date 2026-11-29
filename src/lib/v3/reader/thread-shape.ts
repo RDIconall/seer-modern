@@ -10,7 +10,7 @@ import { readableHtml } from "@/lib/v3/reader/email-html";
  *
  * The first is flattening two lanes into one. A thread has a TRUNK — what the
  * counterparty can see — and it has BRANCHES: the forward to a colleague and
- * everything that came back. Interleaved by timestamp, following what Lumos
+ * everything that came back. Interleaved by timestamp, following what Kestrel
  * knows means wading through your own team's working out. Kept apart, each lane
  * reads on its own.
  *
@@ -21,7 +21,7 @@ import { readableHtml } from "@/lib/v3/reader/email-html";
  */
 
 const QUOTE_MARKERS: RegExp[] = [
-  // "On Friday, 7 August 2026 at 10:57, Sadanand Palekar wrote:"
+  // "On Friday, 7 August 2026 at 10:57, Victor Hale wrote:"
   /^\s*On\b[\s\S]{0,200}?\bwrote:\s*$/,
   // Outlook's divider, in the several shapes it ships in.
   /^\s*-{2,}\s*Original Message\s*-{2,}\s*$/i,

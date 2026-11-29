@@ -1,18 +1,18 @@
 {
   "id": "internal-project-update",
   "conversation": {
-    "providerConversationId": "fixture-internal-rcd2904",
-    "subject": "Project Update: RCD_2904 Anti-TPO",
+    "providerConversationId": "fixture-internal-rcd1003",
+    "subject": "Project Update: RCD_1003 Anti-TPO",
     "messages": [
       {
-        "providerMessageId": "fixture-rcd2904-m1",
-        "from": { "email": "claire@rditrials.com", "name": "Claire" },
+        "providerMessageId": "fixture-rcd1003-m1",
+        "from": { "email": "avery@rditrials.com", "name": "Avery" },
         "to": [{ "email": "conall@rditrials.com" }],
         "cc": [],
         "sentAt": "2026-08-07T16:00:00Z",
-        "snippet": "Sites activated for RCD_2904...",
+        "snippet": "Sites activated for RCD_1003...",
         "bodyHtml": null,
-        "bodyText": "Update on the RCD_2904 Anti-TPO study: two additional sites were activated on August 7, 2026. Enrollment continues on schedule.",
+        "bodyText": "Update on the RCD_1003 Anti-TPO study: two additional sites were activated on August 7, 2026. Enrollment continues on schedule.",
         "isUnread": true,
         "isOutgoing": false,
         "attachments": []
@@ -23,17 +23,17 @@
   "context": {
     "ownDomain": "rditrials.com",
     "ownEmail": "conall@rditrials.com",
-    "people": [{ "email": "claire@rditrials.com", "tier": "inner", "vip": false }],
+    "people": [{ "email": "avery@rditrials.com", "tier": "inner", "vip": false }],
     "matters": [{
-      "id": "rcd2904",
-      "title": "RCD_2904 anti-TPO study",
-      "codes": ["RCD2904"],
+      "id": "rcd1003",
+      "title": "RCD_1003 anti-TPO study",
+      "codes": ["RCD1003"],
       "counterparty": "internal",
       "userAuthored": false
     }],
     "interests": []
   },
   "expectedHome": "matter",
-  "allowedMatterRefs": ["rcd2904", "RCD_2904 anti-TPO study"],
+  "allowedMatterRefs": ["rcd1003", "RCD_1003 anti-TPO study"],
   "requiredYieldKinds": []
 }

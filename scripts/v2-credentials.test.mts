@@ -96,7 +96,7 @@ try {
     senderTeachings: [{ email: "list@news.example.com", action: "unsubscribe" }],
     interests: [{ topic: "clinical trial operations" }],
     manualMatters: [
-      { title: "Roche anti-TPO pricing", orgUnit: "sales", conversationProviderIds: [] },
+      { title: "Northwind anti-TPO pricing", orgUnit: "sales", conversationProviderIds: [] },
     ],
     closures: [{ title: "Old vendor dispute", reason: "settled" }],
   });
@@ -121,7 +121,7 @@ try {
   // The hand-named matter is user-sourced, so a rebuild must not overwrite it.
   const matter = await db.pool.query(
     "select title_source from seer.matters where account_id = $1 and title = $2",
-    [accountB, "Roche anti-TPO pricing"],
+    [accountB, "Northwind anti-TPO pricing"],
   );
   assert.equal(matter.rows[0].title_source, "user");
 
