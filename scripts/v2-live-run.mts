@@ -7,7 +7,7 @@
  * nothing is archived, deleted, or sent.
  *
  * Requires: KV (legacy accounts), AUTH_* client secrets, GOOGLE_GENERATIVE_AI_API_KEY.
- * Usage: vercel env run -e production -- tsx scripts/v2-live-run.mts --account <email> --convos 40
+ * Usage: vercel env run -e production -- tsx scripts/v2-live-run.mts --account <email> --convos 40 [--portal-domain <domain>]
  */
 import { startTestDb } from "./v2-testdb.mts";
 import kv from "../src/lib/store/kv.ts";
@@ -36,6 +36,8 @@ function arg(flag: string, fallback?: string): string | undefined {
 
 const targetEmail = (arg("--account") ?? "").toLowerCase();
 const convoCap = Number(arg("--convos", "40"));
+/** Optional sender domain to list by priority, e.g. a client's sourcing portal. */
+const portalDomain = (arg("--portal-domain") ?? "").toLowerCase().replace(/^@/, "");
 
 function microsoftTenant(): string {
   const issuer = process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER;
@@ -200,15 +202,18 @@ try {
   );
   console.log(`\n(${dated.rows[0].n} conversations carry a stated deadline)`);
 
-  console.log("\n=== Roche sourcing/portal conversations by priority ===");
-  const roche = await db.pool.query<{ priority: number; owner: string; from_email: string; subject: string }>(
-    `select d.priority, d.owner, c.subject,
-            (select m.from_email from seer.messages m where m.conversation_id = c.id order by m.sent_at desc limit 1) as from_email
-       from seer.conversations c join seer.conversation_decisions d on d.conversation_id = c.id and d.is_current
-      where exists (select 1 from seer.messages m where m.conversation_id = c.id and (m.from_email like '%mybuy@roche.com' or m.from_email like '%vendor.portal@roche.com'))
-      order by d.priority desc, c.last_message_at desc`,
-  );
-  for (const r of roche.rows) console.log(`- P${r.priority} [${r.owner}] ${r.from_email} | ${r.subject.slice(0, 80)}`);
+  if (portalDomain) {
+    console.log(`\n=== @${portalDomain} conversations by priority ===`);
+    const portal = await db.pool.query<{ priority: number; owner: string; from_email: string; subject: string }>(
+      `select d.priority, d.owner, c.subject,
+              (select m.from_email from seer.messages m where m.conversation_id = c.id order by m.sent_at desc limit 1) as from_email
+         from seer.conversations c join seer.conversation_decisions d on d.conversation_id = c.id and d.is_current
+        where exists (select 1 from seer.messages m where m.conversation_id = c.id and m.from_email like ('%@' || $1))
+        order by d.priority desc, c.last_message_at desc`,
+      [portalDomain],
+    );
+    for (const r of portal.rows) console.log(`- P${r.priority} [${r.owner}] ${r.from_email} | ${r.subject.slice(0, 80)}`);
+  }
 
   console.log("\n=== SAFE TO DELETE ===");
   for (const r of view.safeToDelete) {
