@@ -5,47 +5,78 @@
  * <style> and <script>, so the model ends up reading CSS rules as if they were
  * the message. It also leaves entities raw ("&gt;", "&nbsp;"). The standard we
  * hold this to: what you would see if you pasted the email into a chat.
+ *
+ * The HTML is parsed the way a browser parses it, not pattern-matched. An
+ * unclosed <style>, <script> or comment runs to the end of the document in a
+ * browser, so the reading pane never paints it; any text derived here must
+ * agree, or a sender can hide instructions that only the model reads.
  */
+import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
-const BLOCK_LEVEL = /<\/?(p|div|tr|li|h[1-6]|blockquote|table|section|article)\b[^>]*>/gi;
+type TreeNode = DefaultTreeAdapterTypes.Node;
+type TreeElement = DefaultTreeAdapterTypes.Element;
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  mdash: "—",
-  ndash: "–",
-  hellip: "…",
-  rsquo: "’",
-  lsquo: "‘",
-  ldquo: "“",
-  rdquo: "”",
-};
+const BLOCK_LEVEL = new Set([
+  "p", "div", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6",
+  "blockquote", "table", "section", "article",
+]);
 
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-      String.fromCodePoint(parseInt(hex, 16)),
-    )
-    .replace(/&([a-z]+);/gi, (match, name: string) => ENTITIES[name.toLowerCase()] ?? match);
+/** Elements whose contents a mail reader never paints as message text. */
+const UNPAINTED = new Set([
+  "head", "title", "script", "style", "noscript", "template", "iframe",
+  "noembed", "noframes", "xmp", "plaintext", "audio", "video", "desc",
+]);
+
+const DISPLAY_NONE = /(?:^|;)\s*display\s*:\s*none\b/i;
+
+function isElement(node: TreeNode): node is TreeElement {
+  return "tagName" in node;
+}
+
+function isUnpainted(element: TreeElement): boolean {
+  if (UNPAINTED.has(element.tagName.toLowerCase())) return true;
+  return element.attrs.some(
+    (attr) =>
+      attr.name === "hidden" || (attr.name === "style" && DISPLAY_NONE.test(attr.value)),
+  );
 }
 
 export function htmlToText(html: string): string {
-  return decodeEntities(
-    html
-      // Drop non-content regions entirely, including their contents.
-      .replace(/<!--[\s\S]*?-->/g, " ")
-      .replace(/<(script|style|head|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+  const out: string[] = [];
+  // Iterative so a deeply nested body cannot exhaust the call stack.
+  const stack: (TreeNode | string)[] = [parse(html)];
+  while (stack.length > 0) {
+    const item = stack.pop()!;
+    if (typeof item === "string") {
+      out.push(item);
+      continue;
+    }
+    if (item.nodeName === "#text") {
+      out.push((item as DefaultTreeAdapterTypes.TextNode).value);
+      continue;
+    }
+    // Comments and doctypes carry no message text.
+    if (!("childNodes" in item)) continue;
+    let edge = "";
+    if (isElement(item)) {
+      const tag = item.tagName.toLowerCase();
+      if (isUnpainted(item)) {
+        out.push(" ");
+        continue;
+      }
+      if (tag === "br") {
+        out.push("\n");
+        continue;
+      }
       // Preserve document structure as line breaks so sentences don't fuse.
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(BLOCK_LEVEL, "\n")
-      // Everything else is markup.
-      .replace(/<[^>]+>/g, " "),
-  )
+      edge = BLOCK_LEVEL.has(tag) ? "\n" : " ";
+    }
+    if (edge) stack.push(edge);
+    for (let i = item.childNodes.length - 1; i >= 0; i--) stack.push(item.childNodes[i]);
+    if (edge) out.push(edge);
+  }
+  return out
+    .join("")
     .replace(/[ \t\u00a0]+/g, " ")
     .replace(/\n\s*\n\s*\n+/g, "\n\n")
     .split("\n")

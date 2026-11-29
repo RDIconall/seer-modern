@@ -9,6 +9,7 @@ import {
   loadUserProfile,
   profilePromptBlock,
 } from "@/lib/store/user-profile";
+import { htmlToText } from "@/lib/v2/intelligence/html-text";
 import { generateText, Output } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
 
     const bodyText = (
       message.textBody ||
-      message.htmlBody.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
+      htmlToText(message.htmlBody)
     ).slice(0, 5000);
 
     const firstName = (session.name || session.email).split(/[\s@]/)[0];
