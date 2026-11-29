@@ -53,7 +53,7 @@ const baselineDrop: BaselineResult = { keep: false, hasAsk: false };
 // Fabricated connection: a matter_connection to an unknown matter.
 {
   const e = compareDecision(
-    evalCase({ expectedHome: "delete", allowedMatterRefs: ["roche"] }),
+    evalCase({ expectedHome: "delete", allowedMatterRefs: ["northwind"] }),
     baselineDrop,
     { home: "delete", yields: [{ kind: "matter_connection", matterRef: "acme", headline: "x" }] },
   );
@@ -76,11 +76,11 @@ const baselineDrop: BaselineResult = { keep: false, hasAsk: false };
 // improvement, and the case passes.
 {
   const e = compareDecision(
-    evalCase({ expectedHome: "delete", allowedMatterRefs: ["roche"], requiredYieldKinds: ["matter_connection"] }),
+    evalCase({ expectedHome: "delete", allowedMatterRefs: ["northwind"], requiredYieldKinds: ["matter_connection"] }),
     baselineDrop,
     {
       home: "delete",
-      yields: [{ kind: "matter_connection", matterRef: "Roche", headline: "FDA cleared Roche" }],
+      yields: [{ kind: "matter_connection", matterRef: "Northwind", headline: "FDA cleared Northwind" }],
     },
   );
   assert.equal(e.pass, true);

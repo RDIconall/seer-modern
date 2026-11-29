@@ -19,23 +19,23 @@ check("someone you have emailed is a known sender", () => {
     history: {
       builtAt: "",
       contacts: {
-        "anna@roche.com": { email: "anna@roche.com", sentTo: 4, receivedFrom: 9 },
+        "anna@northwind.com": { email: "anna@northwind.com", sentTo: 4, receivedFrom: 9 },
       },
       repliedThreads: {},
     },
   });
-  assert.ok(known.has("anna@roche.com"));
+  assert.ok(known.has("anna@northwind.com"));
 });
 
 check("a saved contact is a known sender, case-insensitively", () => {
   const known = knownSenders({
     personal: {
       builtAt: "2026-08-09",
-      contacts: ["Phillip@BizDevLabs.ca"],
+      contacts: ["Owen@BluePeakLabs.ca"],
       events: [],
     },
   });
-  assert.ok(known.has("phillip@bizdevlabs.ca"));
+  assert.ok(known.has("owen@bluepeaklabs.ca"));
 });
 
 check("a VIP and an inner/known tier person are known senders", () => {

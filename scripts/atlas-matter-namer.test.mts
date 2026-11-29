@@ -8,25 +8,25 @@ import {
 
 const inputs: MatterNamingInput[] = [
   {
-    id: "roche-1",
-    title: "Roche diagnostic development laboratory medicine introductions and sourcing",
+    id: "northwind-1",
+    title: "Northwind diagnostic development laboratory medicine introductions and sourcing",
     shortTitle: null,
     shortTitleSource: null,
     shortTitleVersion: null,
-    counterparty: "roche.com",
+    counterparty: "northwind.com",
     section: "sales — leads",
     conversations: [
       { subject: "ADLM 2026 introductions", summary: "Coordinate introductions at ADLM." },
-      { subject: "IgG sourcing request", summary: "Roche asked for IgG sourcing options." },
+      { subject: "IgG sourcing request", summary: "Northwind asked for IgG sourcing options." },
     ],
   },
   {
-    id: "roche-2",
-    title: "Roche diagnostic development laboratory medicine introductions and sourcing",
-    shortTitle: "Board-approved Roche phrase",
+    id: "northwind-2",
+    title: "Northwind diagnostic development laboratory medicine introductions and sourcing",
+    shortTitle: "Board-approved Northwind phrase",
     shortTitleSource: "user",
     shortTitleVersion: 1,
-    counterparty: "roche.com",
+    counterparty: "northwind.com",
     section: "sales — leads",
     conversations: [{ subject: "IgG sourcing", summary: "Confirm supplier availability." }],
   },
@@ -34,7 +34,7 @@ const inputs: MatterNamingInput[] = [
 
 assert.equal(isValidShortTitle("follow-up"), false, "generic engagement alone is invalid");
 assert.equal(isValidShortTitle("A very long matter phrase with too many useful words here"), false);
-assert.equal(isValidShortTitle("Roche ADLM introductions"), true);
+assert.equal(isValidShortTitle("Northwind ADLM introductions"), true);
 
 const fallbackA = compactMatterTitle({
   title: inputs[0].title,
@@ -53,19 +53,19 @@ const modelCalls: MatterNamingInput[][] = [];
 const named = await nameMatterBatch(inputs, async (batch) => {
   modelCalls.push(batch);
   return [
-    { id: "roche-1", shortTitle: "follow-up" },
-    { id: "roche-2", shortTitle: "Overwritten user title" },
+    { id: "northwind-1", shortTitle: "follow-up" },
+    { id: "northwind-2", shortTitle: "Overwritten user title" },
   ];
 });
 
 assert.equal(modelCalls.length, 1, "active board must be named in one injected batch");
 assert.equal(modelCalls[0].length, 2);
 assert.equal(
-  named.find((matter) => matter.id === "roche-2")?.shortTitle,
-  "Board-approved Roche phrase",
+  named.find((matter) => matter.id === "northwind-2")?.shortTitle,
+  "Board-approved Northwind phrase",
   "user title must never be overwritten",
 );
-const inferred = named.find((matter) => matter.id === "roche-1")!;
+const inferred = named.find((matter) => matter.id === "northwind-1")!;
 assert.ok(isValidShortTitle(inferred.shortTitle));
 assert.notEqual(inferred.shortTitle.toLowerCase(), "follow-up");
 assert.equal(new Set(named.map((matter) => matter.shortTitle.toLowerCase())).size, named.length);

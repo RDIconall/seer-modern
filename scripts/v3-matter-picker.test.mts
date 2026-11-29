@@ -18,7 +18,7 @@ try {
   const conversation = await db.pool.query<{ id: string }>(
     `insert into seer.conversations
        (account_id, provider_conversation_id, subject, folders, function_name)
-     values ($1, 'provider-picker', 'RD007704 stability extension',
+     values ($1, 'provider-picker', 'RD001234 stability extension',
              array['inbox']::text[], 'operations — studies')
      returning id`,
     [accountId],
@@ -28,9 +28,9 @@ try {
     `insert into seer.messages
        (account_id, conversation_id, provider_message_id, from_email, to_emails,
         sent_at, snippet, body_text, is_unread, is_outgoing)
-     values ($1, $2, 'message-picker', 'sandra@roche.com',
+     values ($1, $2, 'message-picker', 'dana@northwind.com',
              array['matter-picker@example.com'], now(),
-             'Amendment for RD007704', 'Please countersign the RD007704 amendment',
+             'Amendment for RD001234', 'Please countersign the RD001234 amendment',
              true, false)`,
     [accountId, conversationId],
   );
@@ -46,13 +46,13 @@ try {
   const related = await db.pool.query<{ id: string }>(
     `insert into seer.matters
        (account_id, title, short_title, org_unit, function_name)
-     values ($1, 'Roche RD007704 stability extension',
-             'RD007704 stability', 'roche', 'operations — studies')
+     values ($1, 'Northwind RD001234 stability extension',
+             'RD001234 stability', 'northwind', 'operations — studies')
      returning id`,
     [accountId],
   );
   await db.pool.query(
-    "insert into seer.matter_codes (matter_id, code) values ($1, 'RD007704')",
+    "insert into seer.matter_codes (matter_id, code) values ($1, 'RD001234')",
     [related.rows[0].id],
   );
   await db.pool.query(

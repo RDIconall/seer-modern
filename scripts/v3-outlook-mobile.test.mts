@@ -18,9 +18,9 @@ const html = renderToString(
     onCommands: noop,
   }),
 );
-assert.match(html, /Roche RD007704 stability extension/);
+assert.match(html, /Northwind RD001234 stability extension/);
 assert.match(html, /Dashboard redesign/);
-assert.match(html, /Send Amy the estimate by Friday/, "the person's own next step shows");
+assert.match(html, /Send Morgan the estimate by Friday/, "the person's own next step shows");
 assert.match(html, /Countersign RMS Amendment #01/, "Seer's wording shows where the person wrote none");
 assert.match(html, /Keep for record/);
 assert.match(html, /Check the steps you agree with/);
@@ -32,7 +32,7 @@ const selected = renderToString(
     onOpen: () => {},
     onPrefetch: () => {},
     onCommands: noop,
-    initialSelectedKeys: ["c:preview-c-delete", "m:preview-matter-roche"],
+    initialSelectedKeys: ["c:preview-c-delete", "m:preview-matter-northwind"],
     initialConfirming: true,
   }),
 );

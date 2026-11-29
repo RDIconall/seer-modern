@@ -98,7 +98,7 @@ export async function buildInboxView(
               order by m.sent_at desc nulls last limit 1), false) as we_spoke_last,
             -- Show a person, not an address. The user's own contacts win, then
             -- the name the provider carried on the message, and only then the
-            -- raw address — "billing@definitivehc.com" tells you nothing about
+            -- raw address — "billing@meridiandata.com" tells you nothing about
             -- who is asking.
             (select coalesce(
                       nullif(p.display_name, ''),

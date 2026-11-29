@@ -54,7 +54,7 @@ try {
     return r.rows[0].id;
   };
 
-  const auto = await newMatter("Roche stability fixes");
+  const auto = await newMatter("Northwind stability fixes");
   const mine = await newMatter("Board pack");
 
   // Both start unfiled and are offered to the filing pass.
@@ -90,7 +90,7 @@ try {
   );
   assert.deepEqual(
     filed.rows.map((r) => `${r.title}=${r.function_name}/${r.function_source}`),
-    ["Board pack=hr/user", "Roche stability fixes=operations — studies/inferred"],
+    ["Board pack=hr/user", "Northwind stability fixes=operations — studies/inferred"],
   );
 
   // Once filed, nothing is offered to the filing pass again.

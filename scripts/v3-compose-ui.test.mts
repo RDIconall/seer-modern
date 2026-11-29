@@ -59,7 +59,7 @@ assert.match(forwardHtml, /mail-recipient/, "forward must show the To field");
 assert.match(forwardHtml, /From/);
 assert.match(forwardHtml, /Sent/);
 assert.match(forwardHtml, /To/);
-assert.match(forwardHtml, /Sandra Yasavul/);
+assert.match(forwardHtml, /Dana Whitfield/);
 assert.match(
   forwardHtml,
   /countersignature is the last item/,

@@ -14,38 +14,38 @@ import {
 } from "../src/lib/v2/intelligence/matter-key.ts";
 
 // --- Code extraction (the strongest identity signal) ---
-assert.deepEqual(extractCodes("Roche study RD007704"), ["RD007704"]);
-assert.deepEqual(extractCodes("RD 007704 testing schedule"), ["RD007704"]);
-assert.deepEqual(extractCodes("RCD_2818 Transplant Drug Study"), ["RCD2818"]);
-assert.ok(extractCodes("Event TZC0430556_MC negative samples").includes("TZC0430556"));
-// Codes are normalized (separators stripped) so "2026P-073" and "2026P073" tie.
-assert.ok(extractCodes("Abbott K2EDTA Whole Blood request 2026P-073").includes("2026P073"));
+assert.deepEqual(extractCodes("Northwind study RD001234"), ["RD001234"]);
+assert.deepEqual(extractCodes("RD 001234 testing schedule"), ["RD001234"]);
+assert.deepEqual(extractCodes("RCD_1001 Transplant Drug Study"), ["RCD1001"]);
+assert.ok(extractCodes("Event TZC0100200_MC negative samples").includes("TZC0100200"));
+// Codes are normalized (separators stripped) so "2026P-001" and "2026P001" tie.
+assert.ok(extractCodes("Contoso K2EDTA Whole Blood request 2026P-001").includes("2026P001"));
 assert.deepEqual(extractCodes("Weekly shipping insights"), []);
 
 // --- Counterparty from sender ---
-assert.equal(counterpartyOf("raiane@roche.com", "rditrials.com"), "roche");
-assert.equal(counterpartyOf("global.mybuy@roche.com", "rditrials.com"), "roche");
-assert.equal(counterpartyOf("vendor.portal@roche.com", "rditrials.com"), "roche");
-assert.equal(counterpartyOf("claire@rditrials.com", "rditrials.com"), "internal");
+assert.equal(counterpartyOf("elena@northwind.com", "rditrials.com"), "northwind");
+assert.equal(counterpartyOf("global.mybuy@northwind.com", "rditrials.com"), "northwind");
+assert.equal(counterpartyOf("vendor.portal@northwind.com", "rditrials.com"), "northwind");
+assert.equal(counterpartyOf("avery@rditrials.com", "rditrials.com"), "internal");
 assert.equal(counterpartyOf("someone@gmail.com", "rditrials.com"), "");
 
-const roche = (title: string, codes: string[] = []): MatterCandidate => ({
+const northwind = (title: string, codes: string[] = []): MatterCandidate => ({
   matterId: `m-${title}`,
   title,
   codes,
-  counterparty: "roche",
+  counterparty: "northwind",
 });
 
-// --- THE CASE: four Roche Parkinson's conversations are ONE unit ---
+// --- THE CASE: four Northwind Parkinson's conversations are ONE unit ---
 {
-  const existing = [roche("Roche Parkinson's Disease biomarker samples")];
+  const existing = [northwind("Northwind Parkinson's Disease biomarker samples")];
   for (const title of [
-    "Roche Parkinson's Disease biomarkers quotation",
-    "Roche Parkinson's Disease biomarkers sourcing",
-    "Roche Parkinson's Disease RPC ART biomarkers collection",
+    "Northwind Parkinson's Disease biomarkers quotation",
+    "Northwind Parkinson's Disease biomarkers sourcing",
+    "Northwind Parkinson's Disease RPC ART biomarkers collection",
   ]) {
     const match = resolveMatterMatch(
-      { title, text: title, counterparty: "roche" },
+      { title, text: title, counterparty: "northwind" },
       existing,
     );
     assert.ok(match, `"${title}" must tie to the existing Parkinson's unit`);
@@ -55,12 +55,12 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 
 // --- Study code ties conversations even when the prose differs completely ---
 {
-  const existing = [roche("Sample stability programme", ["RD007704"])];
+  const existing = [northwind("Sample stability programme", ["RD001234"])];
   const match = resolveMatterMatch(
     {
       title: "Required retrofits for 3rd analyzer",
-      text: "FW: RMS Amendment #01 to SOW #003 RD007704 Sample Stability",
-      counterparty: "roche",
+      text: "FW: RMS Amendment #01 to SOW #003 RD001234 Sample Stability",
+      counterparty: "northwind",
     },
     existing,
   );
@@ -69,14 +69,14 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 
 // --- GUARDRAIL: same counterparty, genuinely different requests stay apart ---
 {
-  const existing = [roche("Roche Parkinson's Disease biomarker samples")];
+  const existing = [northwind("Northwind Parkinson's Disease biomarker samples")];
   for (const unrelated of [
-    "Roche Vitamin D2 sourcing",
-    "Roche HIV-1 serum request",
-    "Roche invoicing",
+    "Northwind Vitamin D2 sourcing",
+    "Northwind HIV-1 serum request",
+    "Northwind invoicing",
   ]) {
     const match = resolveMatterMatch(
-      { title: unrelated, text: unrelated, counterparty: "roche" },
+      { title: unrelated, text: unrelated, counterparty: "northwind" },
       existing,
     );
     assert.equal(match, null, `"${unrelated}" must NOT merge into Parkinson's`);
@@ -94,7 +94,7 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
     counterparty: "sales — leads",
     userAuthored: true,
   };
-  for (const counterparty of ["bizdevlabs", "internal", ""]) {
+  for (const counterparty of ["bluepeaklabs", "internal", ""]) {
     const match = resolveMatterMatch(
       {
         title: "Canadian startup CRO monitoring lead",
@@ -121,7 +121,7 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
     userAuthored: true,
   };
   const match = resolveMatterMatch(
-    { title: "Roche invoicing query", text: "x", counterparty: "roche" },
+    { title: "Northwind invoicing query", text: "x", counterparty: "northwind" },
     [userMatter],
   );
   assert.equal(match, null, "a different request must not join a user matter");
@@ -146,7 +146,7 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
   const match = resolveMatterMatch(
     {
       title: "RDI engagement / Conall call",
-      text: "Amy drafted a contractor agreement and WO1 for the Centific work",
+      text: "Morgan drafted a contractor agreement and WO1 for the Trey Research work",
       counterparty: "internal",
       own,
     },
@@ -164,22 +164,22 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
   const own = ownTokens("conall@rditrials.com");
   const existing: MatterCandidate[] = [
     {
-      matterId: "m-centific",
-      title: "Centific contractor agreement",
+      matterId: "m-trey",
+      title: "Trey Research contractor agreement",
       codes: [],
       counterparty: "internal",
     },
   ];
   const match = resolveMatterMatch(
     {
-      title: "Centific contractor agreement WO1",
+      title: "Trey Research contractor agreement WO1",
       text: "x",
       counterparty: "internal",
       own,
     },
     existing,
   );
-  assert.equal(match?.matterId, "m-centific", "real shared work still ties");
+  assert.equal(match?.matterId, "m-trey", "real shared work still ties");
 }
 
 // A vacuous model proposal is rejected and the name falls back to the work.
@@ -189,31 +189,31 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
     matterNameFrom(
       "RDI engagement / Conall call",
       "Re: ADLM Follow-Up – Draft Contract",
-      "rubrumadvising",
-      "Rubrum Advising sent RDI a draft consulting contract post-ADLM",
+      "cobaltadvising",
+      "Cobalt Advising sent RDI a draft consulting contract post-ADLM",
       own,
     ),
-    "Rubrumadvising — ADLM Follow-Up – Draft Contract",
+    "Cobaltadvising — ADLM Follow-Up – Draft Contract",
     "a relationship-shaped name is not a name; fall back to the work",
   );
   // A proposal that names actual work is kept, even when it mentions the user.
   assert.equal(
     matterNameFrom(
-      "Rubrum Advising consulting contract",
+      "Cobalt Advising consulting contract",
       "Re: ADLM Follow-Up",
-      "rubrumadvising",
+      "cobaltadvising",
       "x",
       own,
     ),
-    "Rubrum Advising consulting contract",
+    "Cobalt Advising consulting contract",
   );
 }
 
 // --- GUARDRAIL: same words, different counterparty never merges ---
 {
-  const existing = [roche("Anti-TPO sample request")];
+  const existing = [northwind("Anti-TPO sample request")];
   const match = resolveMatterMatch(
-    { title: "Anti-TPO sample request", text: "x", counterparty: "abbott" },
+    { title: "Anti-TPO sample request", text: "x", counterparty: "contoso" },
     existing,
   );
   assert.equal(match, null, "different counterparties must never tie together");
@@ -221,7 +221,7 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 
 // --- GUARDRAIL: an unknown sender (no counterparty) never merges on topic ---
 {
-  const existing = [roche("Roche Parkinson's Disease biomarker samples")];
+  const existing = [northwind("Northwind Parkinson's Disease biomarker samples")];
   const match = resolveMatterMatch(
     { title: "Parkinson's disease biomarkers", text: "x", counterparty: "" },
     existing,
@@ -231,12 +231,12 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 
 // --- Automated and human mail tie identically when it's the same work ---
 {
-  const existing = [roche("Anti-TPO MC panel sourcing", ["TZC0430556"])];
+  const existing = [northwind("Anti-TPO MC panel sourcing", ["TZC0100200"])];
   const match = resolveMatterMatch(
     {
       title: "INFORM: Event closed for participation",
-      text: "Event TZC0430556_MC negative samples for Anti-TPO II FDA hold is closed",
-      counterparty: "roche",
+      text: "Event TZC0100200_MC negative samples for Anti-TPO II FDA hold is closed",
+      counterparty: "northwind",
     },
     existing,
   );
@@ -251,23 +251,23 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 {
   // The model's own name wins when it's a real concern.
   assert.equal(
-    matterNameFrom("Roche anti-TPO pricing", "RE: something", "roche", ""),
-    "Roche anti-TPO pricing",
+    matterNameFrom("Northwind anti-TPO pricing", "RE: something", "northwind", ""),
+    "Northwind anti-TPO pricing",
   );
   // A transport-prefixed model name is rejected in favour of the code.
   assert.equal(
     matterNameFrom(
-      "INFORM: New post in discussion: 024146-Jul2026",
-      "INFORM: New post in discussion: 024146-Jul2026 by Raiane Sousa Gaspar",
-      "roche",
-      "discussion about RD007704 stability",
+      "INFORM: New post in discussion: 000100-Jul2026",
+      "INFORM: New post in discussion: 000100-Jul2026 by Elena Ruiz",
+      "northwind",
+      "discussion about RD001234 stability",
     ),
-    "Roche RD007704",
+    "Northwind RD001234",
   );
   // No model name, no code: strip the noise and qualify with the counterparty.
   assert.equal(
-    matterNameFrom(undefined, "RE: Strep A remnant samples", "sekisui", ""),
-    "Sekisui — Strep A remnant samples",
+    matterNameFrom(undefined, "RE: Strep A remnant samples", "fabrikam", ""),
+    "Fabrikam — Strep A remnant samples",
   );
   // Never returns an empty name.
   assert.equal(matterNameFrom(undefined, "", "", ""), "Untitled matter");

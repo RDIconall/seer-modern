@@ -44,7 +44,7 @@ assert.equal(validateDelete({ home: "delete" }, SAFE).home, "delete");
 // Owner is you → veto.
 assert.equal(validateDelete({ home: "delete" }, { ...SAFE, ownerIsYou: true }).home, "record");
 
-// Live matter (e.g. a newsletter touching the Roche matter) → veto.
+// Live matter (e.g. a newsletter touching the Northwind matter) → veto.
 assert.equal(
   validateDelete({ home: "delete" }, { ...SAFE, liveMatterId: "m1" }).home,
   "record",
@@ -100,7 +100,7 @@ for (const home of ["matter", "record"] as const) {
 // A new direct unresolved request, named as a unit of work, is a real matter.
 assert.equal(
   validateMatterPromotion(
-    { home: "matter", matterRef: "Roche contract signature" },
+    { home: "matter", matterRef: "Northwind contract signature" },
     {
       ...SAFE,
       ownerIsYou: true,
@@ -116,7 +116,7 @@ assert.equal(
 // Continuity with an existing matter is strong enough on its own.
 assert.equal(
   validateMatterPromotion(
-    { home: "matter", matterRef: "Roche contract signature" },
+    { home: "matter", matterRef: "Northwind contract signature" },
     { ...SAFE, liveMatterId: "matter-1" },
   ).home,
   "matter",
@@ -173,13 +173,13 @@ try {
     conversationId,
     home: "undecided",
     proposedHome: "delete",
-    summary: "Newsletter, but touches Roche",
+    summary: "Newsletter, but touches Northwind",
     rationale: "Vetoed: live matter",
     owner: "nobody",
     matterId: null,
     vetoReasons: ["live_matter"],
-    yields: [{ kind: "matter_connection", matterRef: "Roche anti-TPO", headline: "FDA clearance mentions Roche" }],
-    evidence: [{ ref: "matter:roche", provenance: "inference" }],
+    yields: [{ kind: "matter_connection", matterRef: "Northwind anti-TPO", headline: "FDA clearance mentions Northwind" }],
+    evidence: [{ ref: "matter:northwind", provenance: "inference" }],
   });
 
   const current = await currentDecision(accountId, conversationId);

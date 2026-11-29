@@ -26,7 +26,7 @@ try {
   const ctx = { accountId, provider: new FakeProvider({ conversations: [] }) };
 
   const matter = await db.pool.query<{ id: string }>(
-    "insert into seer.matters (account_id, title) values ($1, 'Roche MSA') returning id",
+    "insert into seer.matters (account_id, title) values ($1, 'Northwind MSA') returning id",
     [accountId],
   );
   const matterId = matter.rows[0].id;
@@ -40,13 +40,13 @@ try {
 
   const set = await executeCommand(
     ctx,
-    { type: "setMatterNextStep", matterId, text: "  Call Roche legal first  " },
+    { type: "setMatterNextStep", matterId, text: "  Call Northwind legal first  " },
     "step-set",
   );
   assert.equal(set.ok, true);
   assert.deepEqual(set.processed, [matterId]);
   let row = await stored();
-  assert.equal(row.next_step_user, "Call Roche legal first", "wording is trimmed");
+  assert.equal(row.next_step_user, "Call Northwind legal first", "wording is trimmed");
   assert.ok(row.next_step_user_at, "the time of the edit is kept");
 
   const tooLong = await executeCommand(
@@ -56,7 +56,7 @@ try {
   );
   assert.equal(tooLong.ok, false);
   assert.match(tooLong.error ?? "", /too long/);
-  assert.equal((await stored()).next_step_user, "Call Roche legal first", "a refused edit changes nothing");
+  assert.equal((await stored()).next_step_user, "Call Northwind legal first", "a refused edit changes nothing");
 
   const foreign = await executeCommand(
     { accountId: otherAccount, provider: ctx.provider },
@@ -65,7 +65,7 @@ try {
   );
   assert.equal(foreign.ok, false);
   assert.match(foreign.error ?? "", /not found/);
-  assert.equal((await stored()).next_step_user, "Call Roche legal first", "another account cannot edit it");
+  assert.equal((await stored()).next_step_user, "Call Northwind legal first", "another account cannot edit it");
 
   const blank = await executeCommand(
     ctx,

@@ -28,7 +28,7 @@ function row(
     decisionSummary: "Digest",
     priority: null,
     dueDate: null,
-    matterTitle: matterId ? "Roche MSA" : null,
+    matterTitle: matterId ? "Northwind MSA" : null,
     disposition,
     owner: "nobody",
     deleteRank: 0,
@@ -70,7 +70,7 @@ assert.deepEqual(
 );
 assert.equal(groups[0].kind, "matter");
 assert.equal(groups[0].rows.length, 2);
-assert.equal(groups[0].title, "Roche MSA");
+assert.equal(groups[0].title, "Northwind MSA");
 assert.equal(groups[0].oldestAt, "2026-08-01T10:00:00.000Z", "a matter is as old as its oldest email");
 assert.equal(groups[0].verb, null, "a matter's step is wording, not a verb");
 assert.equal(groups[1].verb, "delete");

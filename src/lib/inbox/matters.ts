@@ -74,7 +74,7 @@ function cleanModelError(msg: string): string {
 /**
  * MATTERS — the inbox as a unit, not a pile of emails. What stays in
  * the inbox stays for a reason; matters are those reasons, tracked:
- * "RD006873 budget dispute", "CAP inspection follow-ups", "Fluxergy
+ * "RD005678 budget dispute", "CAP inspection follow-ups", "Quillon
  * NDA". The brief narrates the state of your work life from them, and
  * it REMEMBERS: yesterday's matters are today's starting point.
  */
@@ -118,7 +118,7 @@ export type Matter = {
   category: string;
   /** Resolved against the user's function registry, verbatim */
   orgUnit: string;
-  /** Study/opportunity branch inside the function, e.g. "RCD_2818" */
+  /** Study/opportunity branch inside the function, e.g. "RCD_1001" */
   subUnit?: string;
   /** What finishing this matter actually achieves — the project goal */
   goal?: string;
@@ -347,7 +347,7 @@ const briefSchema = z.object({
         .string()
         .optional()
         .describe(
-          'one line of evidence for the status, especially for looks-closed ("the executed SOW went back to Roche June 3; the goal is met")',
+          'one line of evidence for the status, especially for looks-closed ("the executed SOW went back to Northwind June 3; the goal is met")',
         ),
       emailIds: z.array(z.string()),
     }),
@@ -372,7 +372,7 @@ const briefSchema = z.object({
         question: z
           .string()
           .describe(
-            'the one-line question only the user can answer, e.g. "Is the Werfen intro a lead or personal networking?"',
+            'the one-line question only the user can answer, e.g. "Is the Proseware intro a lead or personal networking?"',
           ),
       }),
     )
@@ -442,12 +442,12 @@ const SYSTEM = `You are the chief of staff writing the daily state-of-play for a
 EACH INBOX ENTRY IS A WHOLE CONVERSATION, not a single message. Its id is the newest message; "messages" is how many replies it holds and "voices" who has spoken. Cite the entry's id once — never split a conversation across matters.
 
 ONE MATTER PER REAL-WORLD CONCERN, and that concern is usually THE COUNTERPARTY'S PROGRAM, not the individual request. The payload groups entries by counterparty and study code precisely so you can see the whole relationship at once:
-- Every conversation with the same company about the same program is ONE matter. Six sample requests from one company's scientist — different assays, different follow-ups — are one matter ("Abbott sample requests"), with each conversation cited under it. Do NOT emit one matter per request, per assay, or per follow-up.
+- Every conversation with the same company about the same program is ONE matter. Six sample requests from one company's scientist — different assays, different follow-ups — are one matter ("Contoso sample requests"), with each conversation cited under it. Do NOT emit one matter per request, per assay, or per follow-up.
 - Split a counterparty into two matters only when the work is genuinely separate: a different study code, or a contract negotiation versus running operations.
 - Never emit two matters with near-identical titles or overlapping subject matter. If you are about to, they are the same matter: emit one and cite all its conversations.
 
 Rules:
-- narrative: one present-tense sentence of state ("Roche returned the signed SOW; the executed copy back to them gates the PO").
+- narrative: one present-tense sentence of state ("Northwind returned the signed SOW; the executed copy back to them gates the PO").
 - nextAction: the ONE next move, imperative and specific, or "none — team handling".
 - owner: "you" only when the user personally must act; "team" when a named other owns it; "them" when waiting on the counterparty.
 - urgency 3 = costs money or a relationship today; 0 = dormant.
@@ -530,17 +530,17 @@ function subUnitFor(
     }
     return codes[0].toUpperCase().replace(/\s+/g, "_");
   }
-  // No code: the counterparty IS the branch. "Roche" and "Advarra" mean
+  // No code: the counterparty IS the branch. "Northwind" and "Ridgeline" mean
   // something to the user. Internal mail branches by colleague — our own
   // company name says nothing.
   return counterparty(item, ownDomain);
 }
 
-/** Credentials trailing a name, not a first name: "Samoszuk, M.D." */
+/** Credentials trailing a name, not a first name: "Okafor, M.D." */
 const NAME_SUFFIX =
   /^(md|phd|jr|sr|ii|iii|iv|mba|rn|np|pa|do|dds|dvm|esq|pmp|cpa)$/i;
 
-/** "Guttormsen, Ajda" → "Ajda Guttormsen"; "Samoszuk, M.D." → "Samoszuk" */
+/** "Holm, Ingrid" → "Ingrid Holm"; "Okafor, M.D." → "Okafor" */
 function flipName(raw: string): string {
   const name = stripEmoji(raw).trim();
   if (!name.includes(",")) return name;
@@ -559,7 +559,7 @@ function personName(item: EmailItem): string {
 
 /**
  * The row's headline. The deep read's sentence usually names the sender
- * already ("Ajda Guttormsen from Abbott requested…"), so prefixing the
+ * already ("Ingrid Holm from Contoso requested…"), so prefixing the
  * sender there would say it twice; prefix only when it doesn't.
  */
 function headline(who: string, oneLine: string): string {
@@ -603,7 +603,7 @@ function isAutomatedSender(item: EmailItem): boolean {
 
 /**
  * The registrable company behind a sender, ignoring subdomains: both
- * no-reply@mybuy.roche.com and notifications@roche.com resolve to "Roche",
+ * no-reply@mybuy.northwind.com and notifications@northwind.com resolve to "Northwind",
  * so one company's automated mail collapses into one place.
  */
 function senderCompany(item: EmailItem, ownDomain: string): string {
@@ -713,7 +713,7 @@ function crmFactsFor(
  * The relationship a conversation belongs to: its study/opportunity
  * code when it cites one, else the counterparty. Conversations sharing
  * a key must be judged together — that is what lets the model see
- * "Abbott" as one program rather than six unrelated requests.
+ * "Contoso" as one program rather than six unrelated requests.
  */
 function affinityKey(
   item: EmailItem,
@@ -729,7 +729,7 @@ function affinityKey(
       const known = labels.get(normalizeCode(c));
       if (known) return `code:${normalizeCode(c)}`;
     }
-    // An UNKNOWN code — a raw PO number on a Roche myBuy notice, say — is
+    // An UNKNOWN code — a raw PO number on a Northwind myBuy notice, say — is
     // unique per message. Grouping by it fragments one vendor's mail into
     // dozens of singletons the model never sees together. Fall through to
     // the counterparty so the whole relationship is read as one.
@@ -785,8 +785,8 @@ const TITLE_STOP = new Set([
 
 /**
  * A matter's identity, reduced to its meaningful words. Two chunks
- * naming the same work "Abbott sample requests" and "Sample requests
- * from Abbott" invent different ids; these tokens are what catch them.
+ * naming the same work "Contoso sample requests" and "Sample requests
+ * from Contoso" invent different ids; these tokens are what catch them.
  * Plurals are folded so "sample" and "samples" are the same word.
  */
 function titleTokens(title: string): Set<string> {
@@ -802,10 +802,10 @@ function titleTokens(title: string): Set<string> {
 
 /**
  * Are two titles the same work? Equal word sets, or one contained in the
- * other ("Abbott sample requests" inside "Abbott K2EDTA sample request
- * 2026P-073"). Containment needs two words, so a bare counterparty name
+ * other ("Contoso sample requests" inside "Contoso K2EDTA sample request
+ * 2026P-001"). Containment needs two words, so a bare counterparty name
  * cannot swallow every matter it appears in — and partial overlap is NOT
- * enough: "Roche anti-TPO SOW" and "Roche stability SOW" are two deals.
+ * enough: "Northwind anti-TPO SOW" and "Northwind stability SOW" are two deals.
  */
 function sameTitle(a: Set<string>, b: Set<string>): boolean {
   const [small, big] = a.size <= b.size ? [a, b] : [b, a];
@@ -839,7 +839,7 @@ type MergeableMatter = {
  * ONE MATTER PER CONCERN, ONE CONVERSATION PER MATTER.
  *
  * Parallel model calls each invent their own ids, so the same work came
- * back as "abbott-pediatric-cft" from one call and "abbott-tbi-donors"
+ * back as "contoso-pediatric-cft" from one call and "contoso-tbi-donors"
  * from another. Matters are therefore merged on IDENTITY — the same id,
  * the same meaningful title words, or a shared conversation (a thread
  * cannot be two matters) — and then each thread is awarded to exactly
@@ -1582,7 +1582,7 @@ export async function buildBrief(
   // remaining graded email is filed into the org tree locally, avoiding
   // an enormous structured response that times out on large inboxes.
   // Filed rows are CONVERSATIONS. Filing message by message is what put
-  // the same Abbott request on screen four times.
+  // the same Contoso request on screen four times.
   //
   // A READ THAT SAYS "MATTER" IS A MATTER. Triage used to park these as
   // "possible matters" waiting for a click — the app asking the user to
@@ -1687,7 +1687,7 @@ export async function buildBrief(
   }
 
   // Collapse each automated sender's promotions into one matter. A lone
-  // notice from a system stays a normal matter; several become "Roche myBuy
+  // notice from a system stays a normal matter; several become "Northwind myBuy
   // — 14 purchase orders" with every thread inside it.
   for (const [, seeds] of autoSeeds) {
     if (seeds.length === 1) {

@@ -69,7 +69,7 @@ export type Understanding = {
   disposition: Disposition;
   /**
    * When disposition= matter, name the underlying concern rather than the
-   * email or requested action ("Roche anti-TPO pricing", not "Send pricing").
+   * email or requested action ("Northwind anti-TPO pricing", not "Send pricing").
    * Triage uses this to offer a one-click matter when clustering misses it.
    */
   matterTitle?: string;
@@ -148,7 +148,7 @@ const recordSchema = z.object({
     .string()
     .optional()
     .describe(
-      'ONLY when disposition="matter": 2-7 words naming the ongoing real-world concern, not the email and not an imperative action (e.g. "Roche anti-TPO pricing", "Abbott sample requests")',
+      'ONLY when disposition="matter": 2-7 words naming the ongoing real-world concern, not the email and not an imperative action (e.g. "Northwind anti-TPO pricing", "Contoso sample requests")',
     ),
   matterWhy: z
     .string()
@@ -192,7 +192,7 @@ Rules:
   · fyi = one glance then gone: status updates, notifications, reports, newsletters carrying a single useful fact, "we shipped it", "here's the weekly".
   · disposable = never needed their eyes: marketing, promotions, event invitations from vendors, inert policy/ToS updates, automated noise, social-network notifications (LinkedIn messages/connections), recruiting spam.
   Hard floor: an email with a real ask of the user, an awaiting signature, or an approval/regulatory/government deadline is ALWAYS a matter, whatever it looks like. Everything else earns "matter" only by being genuinely unresolved.
-- matterTitle / matterWhy: required in substance whenever disposition is matter. Name the enduring concern, not the message or task. "Roche anti-TPO pricing", not "Send Roche pricing". State what remains unresolved and who is waiting.
+- matterTitle / matterWhy: required in substance whenever disposition is matter. Name the enduring concern, not the message or task. "Northwind anti-TPO pricing", not "Send Northwind pricing". State what remains unresolved and who is waiting.
 - expires: set the ISO date only when relevance genuinely dies on its own (a delivery/check-in window, an event, a code). Bills, invoices, contracts, and records never expire.
 - Never invent a fact, a date, or a document name. If the body doesn't say it, leave it out.`;
 

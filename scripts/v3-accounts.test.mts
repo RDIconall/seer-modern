@@ -106,7 +106,7 @@ try {
     false,
     "cross-origin mutations are rejected",
   );
-  assert.equal(v2Session.isV2Enabled("claire@rditrials.com"), true);
+  assert.equal(v2Session.isV2Enabled("avery@rditrials.com"), true);
   assert.equal(
     v2Session.isV2Enabled("task8-b@example.com"),
     false,

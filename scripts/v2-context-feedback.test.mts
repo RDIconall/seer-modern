@@ -9,7 +9,7 @@ import type { Conversation } from "../src/lib/v2/providers/types.ts";
 const conversation = (
   subject: string,
   body: string,
-  from = "notifications@roche.com",
+  from = "notifications@northwind.com",
 ): Conversation => ({
   providerConversationId: `provider-${subject}`,
   subject,
@@ -39,15 +39,15 @@ const base: ContextInput = {
   matters: [
     {
       id: "matter-anti-tpo",
-      title: "Roche anti-TPO sample collection",
-      codes: ["RCD2904"],
-      counterparty: "roche",
+      title: "Northwind anti-TPO sample collection",
+      codes: ["RCD1003"],
+      counterparty: "northwind",
       userAuthored: false,
     },
   ],
   placements: [
     {
-      senderEmail: "notifications@roche.com",
+      senderEmail: "notifications@northwind.com",
       home: "record",
       count: 3,
     },
@@ -55,7 +55,7 @@ const base: ContextInput = {
 };
 
 const generic = compileContext(
-  conversation("Roche weekly product news", "A generic product status update."),
+  conversation("Northwind weekly product news", "A generic product status update."),
   base,
 );
 assert.equal(
@@ -65,16 +65,16 @@ assert.equal(
 );
 assert.equal(generic.priorMatterRejections, 3);
 assert.match(generic.text, /\[explicit\].*archive\/delete 3 time/);
-assert.ok(generic.refs.includes("placement:notifications@roche.com"));
+assert.ok(generic.refs.includes("placement:notifications@northwind.com"));
 
-const guided = compileContext(conversation("Roche weekly product news", "A generic product status update."), {
+const guided = compileContext(conversation("Northwind weekly product news", "A generic product status update."), {
   ...base,
   operatingGuidance: "This is a personal desk. Family logistics are matters.",
 });
 assert.match(guided.text, /\[explicit\] how this desk is organised/);
 assert.match(guided.text, /Family logistics are matters/);
 
-const styled = compileContext(conversation("Roche weekly product news", "A generic product status update."), {
+const styled = compileContext(conversation("Northwind weekly product news", "A generic product status update."), {
   ...base,
   mailboxStyleGuidance:
     "they leave mail in the Inbox folder; they mark importance with unread; only real ongoing work is an Atlas matter.",
@@ -84,8 +84,8 @@ assert.match(styled.text, /leave mail in the Inbox/);
 
 const coded = compileContext(
   conversation(
-    "RCD_2904 sample collection update",
-    "The RCD_2904 collection plan needs review.",
+    "RCD_1003 sample collection update",
+    "The RCD_1003 collection plan needs review.",
   ),
   base,
 );

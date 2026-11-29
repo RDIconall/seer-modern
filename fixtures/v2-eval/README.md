@@ -19,10 +19,10 @@ the release when Seer is worse (see `src/lib/v2/eval/compare.ts`).
 
 ```json
 {
-  "id": "roche-newsletter",
+  "id": "northwind-newsletter",
   "conversation": {
     "providerConversationId": "…",
-    "subject": "Daily News: FDA clears Roche tests",
+    "subject": "Daily News: FDA clears Northwind tests",
     "messages": [
       {
         "providerMessageId": "…",
@@ -43,11 +43,11 @@ the release when Seer is worse (see `src/lib/v2/eval/compare.ts`).
   "context": {
     "ownDomain": "company.com",
     "people": [],
-    "matters": [{ "id": "roche", "title": "Roche anti-TPO study" }],
+    "matters": [{ "id": "northwind", "title": "Northwind anti-TPO study" }],
     "interests": []
   },
   "expectedHome": "undecided",
-  "allowedMatterRefs": ["roche", "Roche anti-TPO study"],
+  "allowedMatterRefs": ["northwind", "Northwind anti-TPO study"],
   "requiredYieldKinds": ["matter_connection"]
 }
 ```

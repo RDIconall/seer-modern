@@ -1,5 +1,5 @@
 /**
- * The Abbott case, as a test. Five parallel model calls each saw a few
+ * The Contoso case, as a test. Five parallel model calls each saw a few
  * of one company's conversations and each named the work differently;
  * Atlas showed the result as several near-identical matters, and threads
  * appeared under more than one of them.
@@ -38,8 +38,8 @@ console.log("mergeMatters");
 
 check("the same id from two chunks is one matter", () => {
   const out = mergeMatters([
-    { m: matter("abbott-samples", "Abbott sample requests"), threads: ["t1"] },
-    { m: matter("abbott-samples", "Abbott sample requests"), threads: ["t2"] },
+    { m: matter("contoso-samples", "Contoso sample requests"), threads: ["t1"] },
+    { m: matter("contoso-samples", "Contoso sample requests"), threads: ["t2"] },
   ]);
   assert.equal(out.length, 1);
   assert.deepEqual(out[0].threads.sort(), ["t1", "t2"]);
@@ -47,8 +47,8 @@ check("the same id from two chunks is one matter", () => {
 
 check("different ids for the same work merge on title words", () => {
   const out = mergeMatters([
-    { m: matter("abbott-sample-requests", "Abbott sample requests"), threads: ["t1"] },
-    { m: matter("abbott-requests-2026", "Requests from Abbott for samples"), threads: ["t2"] },
+    { m: matter("contoso-sample-requests", "Contoso sample requests"), threads: ["t1"] },
+    { m: matter("contoso-requests-2026", "Requests from Contoso for samples"), threads: ["t2"] },
   ]);
   assert.equal(out.length, 1, `expected 1 matter, got ${out.length}`);
   assert.deepEqual(out[0].threads.sort(), ["t1", "t2"]);
@@ -56,7 +56,7 @@ check("different ids for the same work merge on title words", () => {
 
 check("a shared conversation makes two matters one", () => {
   const out = mergeMatters([
-    { m: matter("abbott-tbi-pediatric", "Abbott TBI pediatric donors"), threads: ["t1", "t2"] },
+    { m: matter("contoso-tbi-pediatric", "Contoso TBI pediatric donors"), threads: ["t1", "t2"] },
     { m: matter("cft-update", "CFT criteria update"), threads: ["t2", "t3"] },
   ]);
   assert.equal(out.length, 1);
@@ -65,8 +65,8 @@ check("a shared conversation makes two matters one", () => {
 
 check("no conversation appears in two matters", () => {
   const out = mergeMatters([
-    { m: matter("a", "Roche anti-TPO SOW"), threads: ["t1", "t2"] },
-    { m: matter("b", "Thermo Fisher pricing"), threads: ["t2", "t3"] },
+    { m: matter("a", "Northwind anti-TPO SOW"), threads: ["t1", "t2"] },
+    { m: matter("b", "Wingtip Labs pricing"), threads: ["t2", "t3"] },
     { m: matter("c", "CAP inspection"), threads: ["t4"] },
   ]);
   const all = out.flatMap((m) => m.threads);
@@ -75,8 +75,8 @@ check("no conversation appears in two matters", () => {
 
 check("genuinely different work stays separate", () => {
   const out = mergeMatters([
-    { m: matter("abbott-samples", "Abbott sample requests"), threads: ["t1"] },
-    { m: matter("roche-sow", "Roche anti-TPO SOW execution"), threads: ["t2"] },
+    { m: matter("contoso-samples", "Contoso sample requests"), threads: ["t1"] },
+    { m: matter("northwind-sow", "Northwind anti-TPO SOW execution"), threads: ["t2"] },
     { m: matter("cap-inspection", "CAP on-site inspection"), threads: ["t3"] },
   ]);
   assert.equal(out.length, 3);
@@ -84,11 +84,11 @@ check("genuinely different work stays separate", () => {
 
 check("the fullest account leads, and urgency is the loudest", () => {
   const out = mergeMatters([
-    { m: matter("thin", "Abbott request 2026P-073", 1), threads: ["t1"] },
+    { m: matter("thin", "Contoso request 2026P-001", 1), threads: ["t1"] },
     {
       m: {
-        ...matter("rich", "Abbott request 2026P-073 whole blood", 3),
-        people: [{ name: "Ajda Guttormsen", relationship: "client — new" }],
+        ...matter("rich", "Contoso request 2026P-001 whole blood", 3),
+        people: [{ name: "Ingrid Holm", relationship: "client — new" }],
       },
       threads: ["t1", "t2", "t3"],
     },
@@ -101,32 +101,32 @@ check("the fullest account leads, and urgency is the loudest", () => {
 
 check("a longer name for the same work merges (containment)", () => {
   const out = mergeMatters([
-    { m: matter("short", "Abbott sample requests"), threads: ["t1"] },
-    { m: matter("long", "Abbott K2EDTA sample request 2026P-073"), threads: ["t2"] },
+    { m: matter("short", "Contoso sample requests"), threads: ["t1"] },
+    { m: matter("long", "Contoso K2EDTA sample request 2026P-001"), threads: ["t2"] },
   ]);
   assert.equal(out.length, 1, `expected 1 matter, got ${out.length}`);
 });
 
 check("two deals with one counterparty stay two matters", () => {
   const out = mergeMatters([
-    { m: matter("tpo", "Roche anti-TPO SOW"), threads: ["t1"] },
-    { m: matter("stability", "Roche stability study SOW"), threads: ["t2"] },
+    { m: matter("tpo", "Northwind anti-TPO SOW"), threads: ["t1"] },
+    { m: matter("stability", "Northwind stability study SOW"), threads: ["t2"] },
   ]);
   assert.equal(out.length, 2, `expected 2 matters, got ${out.length}`);
 });
 
 check("a bare company name does not swallow its matters", () => {
   const out = mergeMatters([
-    { m: matter("bare", "Abbott"), threads: ["t1"] },
-    { m: matter("contract", "Abbott contract negotiation"), threads: ["t2"] },
+    { m: matter("bare", "Contoso"), threads: ["t1"] },
+    { m: matter("contract", "Contoso contract negotiation"), threads: ["t2"] },
   ]);
   assert.equal(out.length, 2, `expected 2 matters, got ${out.length}`);
 });
 
 check("a matter left with no conversations is dropped", () => {
   const out = mergeMatters([
-    { m: matter("big", "Abbott program"), threads: ["t1", "t2"] },
-    { m: matter("dupe-by-thread", "Abbott program follow-up"), threads: ["t1"] },
+    { m: matter("big", "Contoso program"), threads: ["t1", "t2"] },
+    { m: matter("dupe-by-thread", "Contoso program follow-up"), threads: ["t1"] },
   ]);
   assert.equal(out.length, 1);
   assert.deepEqual(out[0].threads.sort(), ["t1", "t2"]);

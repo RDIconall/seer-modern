@@ -3,7 +3,7 @@ import type { Disposition } from "./triage-rank";
 /**
  * What the Inbox says should happen next to a row, in one place.
  *
- * A matter carries the words of the work ("Send redlined MSA to Roche legal");
+ * A matter carries the words of the work ("Send redlined MSA to Northwind legal");
  * a conversation Seer has not placed on a matter carries a verb the person can
  * agree to in bulk. The server decides both so the list never re-derives them.
  */

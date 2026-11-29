@@ -35,7 +35,7 @@ async function makeHarness(): Promise<ContractHarness> {
   // 250 inbox conversations forces multi-page pagination at pageSize 100.
   const conversations = Array.from({ length: 250 }, (_, i) => ({
     providerConversationId: `c${i}`,
-    subject: i === 5 ? "Roche pricing thread" : `Subject ${i}`,
+    subject: i === 5 ? "Northwind pricing thread" : `Subject ${i}`,
     messages: [msg(`c${i}-m1`, "2026-08-01T10:00:00Z")],
   }));
   // A real multi-message thread, ordered out of sequence to test sorting.
@@ -90,7 +90,7 @@ async function makeHarness(): Promise<ContractHarness> {
     provider: new FakeProvider({ conversations, pageSize: 100 }),
     threadId: "c0",
     partialFailThreadId: "c1",
-    searchTerm: "Roche",
+    searchTerm: "Northwind",
     expectedInboxTotal: 250,
     expectedSentTotal: 121,
     expectedTrashTotal: 41,

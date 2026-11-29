@@ -27,7 +27,7 @@ import {
 // Entities are decoded the way a reader would see them.
 {
   assert.equal(htmlToText("<p>IgG plasma &gt; 15 g/L</p>"), "IgG plasma > 15 g/L");
-  assert.equal(htmlToText("<p>Roche&nbsp;&amp;&nbsp;RDI</p>"), "Roche & RDI");
+  assert.equal(htmlToText("<p>Northwind&nbsp;&amp;&nbsp;RDI</p>"), "Northwind & RDI");
   assert.equal(htmlToText("<p>Fee &#8212; $5</p>"), "Fee — $5");
 }
 

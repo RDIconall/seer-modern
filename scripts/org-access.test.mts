@@ -20,7 +20,7 @@ import {
 } from "../src/lib/auth/org.ts";
 
 assert.equal(ORG_DOMAIN, "rditrials.com");
-assert.equal(isAllowedOrgEmail("claire@rditrials.com"), true);
+assert.equal(isAllowedOrgEmail("avery@rditrials.com"), true);
 assert.equal(isAllowedOrgEmail("Conall@RDITrials.com"), true);
 assert.equal(isAllowedOrgEmail("conall+atlas@rditrials.com"), true);
 assert.equal(isAllowedOrgEmail("you@gmail.com"), false);
@@ -81,10 +81,10 @@ try {
 // An alias domain of the same company.
 process.env[DOMAINS_ENV] = "@rdi.example, rditrials.co";
 try {
-  assert.equal(isAllowedOrgEmail("claire@rdi.example"), true);
-  assert.equal(isAllowedOrgEmail("claire@rditrials.co"), true);
-  assert.equal(isAllowedOrgEmail("claire@rditrials.com"), true, "the org still passes");
-  assert.equal(isAllowedOrgEmail("claire@rdi.example.evil.test"), false);
+  assert.equal(isAllowedOrgEmail("avery@rdi.example"), true);
+  assert.equal(isAllowedOrgEmail("avery@rditrials.co"), true);
+  assert.equal(isAllowedOrgEmail("avery@rditrials.com"), true, "the org still passes");
+  assert.equal(isAllowedOrgEmail("avery@rdi.example.evil.test"), false);
   assert.deepEqual(allowedDomains(), [ORG_DOMAIN, "rdi.example", "rditrials.co"]);
 } finally {
   delete process.env[DOMAINS_ENV];

@@ -35,7 +35,7 @@ const CONVOS: Record<string, ReturnType<typeof graphMsg>[]> = {
     graphMsg("c1-m1", "c1", "2026-08-01T10:00:00Z", "sender@example.com", "Thread one"),
     graphMsg("c1-m2", "c1", "2026-08-01T11:00:00Z", "sender@example.com", "Thread one"),
   ],
-  c2: [graphMsg("c2-m1", "c2", "2026-08-01T10:00:00Z", "vendor@roche.com", "Roche pricing")],
+  c2: [graphMsg("c2-m1", "c2", "2026-08-01T10:00:00Z", "vendor@northwind.com", "Northwind pricing")],
   c3: [
     {
       ...graphMsg("c3-m1", "c3", "2026-08-01T10:00:00Z", "sender@example.com", "Archived"),
@@ -151,7 +151,7 @@ async function makeHarness(): Promise<ContractHarness> {
     }),
     threadId: "c0",
     partialFailThreadId: "c1",
-    searchTerm: "Roche",
+    searchTerm: "Northwind",
     expectedInboxTotal: 3,
     expectedSentTotal: 2,
     expectedTrashTotal: 1,

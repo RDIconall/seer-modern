@@ -31,7 +31,7 @@ function msg(over: Partial<Message>): Message {
   seq += 1;
   return {
     providerMessageId: `m${seq}`,
-    from: { email: "priya@lumos.com", name: "Priya Vance" },
+    from: { email: "priya@kestrel.com", name: "Priya Vance" },
     to: [{ email: OWN, name: "Conall Arora" }],
     cc: [],
     sentAt: "2026-08-04T09:00:00.000Z",
@@ -106,7 +106,7 @@ assert.equal(
   isInternal(
     msg({
       from: { email: OWN, name: "You" },
-      to: [{ email: "lara@rditrials.com", name: "Lara" }],
+      to: [{ email: "riley@rditrials.com", name: "Riley" }],
     }),
     OWN_DOMAIN,
   ),
@@ -119,8 +119,8 @@ assert.equal(
     msg({
       from: { email: OWN, name: "You" },
       to: [
-        { email: "lara@rditrials.com", name: "Lara" },
-        { email: "priya@lumos.com", name: "Priya" },
+        { email: "riley@rditrials.com", name: "Riley" },
+        { email: "priya@kestrel.com", name: "Priya" },
       ],
     }),
     OWN_DOMAIN,
@@ -140,13 +140,13 @@ const thread = conv([
   }),
   msg({
     from: { email: OWN, name: "Conall Arora" },
-    to: [{ email: "lara@rditrials.com", name: "Lara Bennett" }],
+    to: [{ email: "riley@rditrials.com", name: "Riley Bennett" }],
     isOutgoing: true,
-    bodyText: "Lara — can you reprice this?",
+    bodyText: "Riley — can you reprice this?",
     sentAt: "2026-08-04T10:00:00.000Z",
   }),
   msg({
-    from: { email: "lara@rditrials.com", name: "Lara Bennett" },
+    from: { email: "riley@rditrials.com", name: "Riley Bennett" },
     to: [{ email: OWN, name: "Conall Arora" }],
     bodyText: "Costed at +14.2%.",
     sentAt: "2026-08-06T10:00:00.000Z",
@@ -154,7 +154,7 @@ const thread = conv([
   msg({
     from: { email: OWN, name: "Conall Arora" },
     isOutgoing: true,
-    to: [{ email: "priya@lumos.com", name: "Priya Vance" }],
+    to: [{ email: "priya@kestrel.com", name: "Priya Vance" }],
     bodyText: "Priya — we are costing it now.\n\nOn Tue, Priya wrote:\n> two extra visits",
     sentAt: "2026-08-08T10:00:00.000Z",
   }),
@@ -176,9 +176,9 @@ assert.deepEqual(
 
 const branch = lanes[1] as Branch;
 assert.equal(branch.turns.length, 2, "the forward and the reply it drew");
-assert.equal(branch.to, "Lara Bennett", "the branch names who it went to");
+assert.equal(branch.to, "Riley Bennett", "the branch names who it went to");
 assert.equal(branch.turns[0].isYou, true);
-assert.equal(branch.turns[1].who, "Lara Bennett");
+assert.equal(branch.turns[1].who, "Riley Bennett");
 
 const yourTurn = lanes[2] as Turn;
 assert.equal(yourTurn.who, "You");
@@ -233,25 +233,25 @@ assert.equal(co.sizeBytes, 2000);
 
 const people = participants(thread, OWN_DOMAIN, OWN);
 assert.ok(people.some((p) => p.isYou && p.name === "You"));
-assert.equal(people.find((p) => p.email === "priya@lumos.com")?.org, "lumos");
-assert.equal(people.find((p) => p.email === "lara@rditrials.com")?.org, "internal");
+assert.equal(people.find((p) => p.email === "priya@kestrel.com")?.org, "kestrel");
+assert.equal(people.find((p) => p.email === "riley@rditrials.com")?.org, "internal");
 
 // Someone on the first messages and off the last third has dropped off.
 {
   const dropped = conv([
-    msg({ to: [{ email: OWN }, { email: "dan@lumos.com", name: "Dan Rowe" }] }),
-    msg({ to: [{ email: OWN }, { email: "dan@lumos.com", name: "Dan Rowe" }] }),
+    msg({ to: [{ email: OWN }, { email: "dan@kestrel.com", name: "Dan Rowe" }] }),
+    msg({ to: [{ email: OWN }, { email: "dan@kestrel.com", name: "Dan Rowe" }] }),
     msg({ to: [{ email: OWN }] }),
     msg({ to: [{ email: OWN }] }),
     msg({ to: [{ email: OWN }] }),
     msg({ to: [{ email: OWN }] }),
   ]);
   const dan = participants(dropped, OWN_DOMAIN, OWN).find(
-    (p) => p.email === "dan@lumos.com",
+    (p) => p.email === "dan@kestrel.com",
   );
   assert.equal(dan?.droppedOff, true, "Dan stopped being on it");
   const priya = participants(dropped, OWN_DOMAIN, OWN).find(
-    (p) => p.email === "priya@lumos.com",
+    (p) => p.email === "priya@kestrel.com",
   );
   assert.equal(priya?.droppedOff, false, "the sender is still on it");
 }
@@ -274,7 +274,7 @@ assert.equal(people.find((p) => p.email === "lara@rditrials.com")?.org, "interna
     msg({
       from: { email: OWN, name: "Conall Arora" },
       isOutgoing: true,
-      to: [{ email: "priya@lumos.com" }],
+      to: [{ email: "priya@kestrel.com" }],
       bodyText: "Answer.",
       sentAt: "2026-08-02T10:00:00.000Z",
     }),
@@ -307,7 +307,7 @@ assert.equal(people.find((p) => p.email === "lara@rditrials.com")?.org, "interna
   assert.match(html, /reader-turn/, "external turns render on the trunk");
   assert.match(html, /reader-branch/, "internal mail renders as a branch");
   assert.match(html, /INTERNAL/);
-  assert.match(html, /You forwarded to Lara Bennett/);
+  assert.match(html, /You forwarded to Riley Bennett/);
 
   // Closed turns show one line; the newest stands open.
   assert.match(html, /reader-turn-peek/, "closed turns show a single line");
