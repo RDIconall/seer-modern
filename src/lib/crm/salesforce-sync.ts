@@ -7,6 +7,7 @@ import {
   type SalesforceAuth,
   type SalesforceCreds,
 } from "@/lib/crm/salesforce-api";
+import { oneLine } from "@/lib/crm/registry";
 import {
   saveSalesforce,
   type SalesforceOpportunity,
@@ -95,16 +96,19 @@ export async function syncSalesforce(
        ORDER BY Amount DESC NULLS LAST
        LIMIT 300`,
     );
-    opportunities = rows.map((r) => ({
-      // The code users type in email is usually inside the name
-      code: r.Name?.match(/\b[A-Z]{2,4}[_\s-]?\d{3,7}\b/)?.[0] ?? r.Name ?? "",
-      name: r.Name?.slice(0, 90),
-      account: r.Account?.Name?.slice(0, 60),
-      stage: r.StageName?.slice(0, 40),
-      amount: typeof r.Amount === "number" ? r.Amount : undefined,
-      closeDate: r.CloseDate ?? undefined,
-      owner: r.Owner?.Name?.slice(0, 60),
-    }));
+    opportunities = rows.map((r) => {
+      const name = oneLine(r.Name);
+      return {
+        // The code users type in email is usually inside the name
+        code: oneLine(name.match(/\b[A-Z]{2,4}[_\s-]?\d{3,7}\b/)?.[0] ?? name, 60),
+        name: oneLine(name, 90) || undefined,
+        account: oneLine(r.Account?.Name, 60) || undefined,
+        stage: oneLine(r.StageName, 40) || undefined,
+        amount: typeof r.Amount === "number" ? r.Amount : undefined,
+        closeDate: oneLine(r.CloseDate, 30) || undefined,
+        owner: oneLine(r.Owner?.Name, 60) || undefined,
+      };
+    });
   } catch (e) {
     notes.push(
       `Opportunities: ${e instanceof Error ? e.message.slice(0, 120) : "failed"}`,
@@ -130,15 +134,16 @@ export async function syncSalesforce(
           auth,
           `SELECT ${fields} FROM ${studyObject} ORDER BY LastModifiedDate DESC LIMIT 500`,
         );
-        const str = (v: unknown) =>
-          typeof v === "string" ? v : v == null ? undefined : String(v);
+        const str = (v: unknown, max: number) =>
+          oneLine(typeof v === "string" ? v : v == null ? "" : String(v), max) ||
+          undefined;
         studies = rows
           .map((r) => ({
-            code: str(r[fCode]) ?? "",
-            name: fName ? str(r[fName])?.slice(0, 90) : undefined,
-            account: fSponsor ? str(r[fSponsor])?.slice(0, 60) : undefined,
-            status: fStatus ? str(r[fStatus])?.slice(0, 40) : undefined,
-            phase: fPhase ? str(r[fPhase])?.slice(0, 30) : undefined,
+            code: str(r[fCode], 60) ?? "",
+            name: fName ? str(r[fName], 90) : undefined,
+            account: fSponsor ? str(r[fSponsor], 60) : undefined,
+            status: fStatus ? str(r[fStatus], 40) : undefined,
+            phase: fPhase ? str(r[fPhase], 30) : undefined,
           }))
           .filter((s) => s.code);
       } catch (e) {
@@ -175,15 +180,16 @@ export async function syncSalesforce(
           auth,
           `SELECT ${fields} FROM ${siteObject} ORDER BY LastModifiedDate DESC LIMIT 500`,
         );
-        const str = (v: unknown) =>
-          typeof v === "string" ? v : v == null ? undefined : String(v);
+        const str = (v: unknown, max: number) =>
+          oneLine(typeof v === "string" ? v : v == null ? "" : String(v), max) ||
+          undefined;
         sites = rows
           .map((r) => ({
-            name: str(r[fName])?.slice(0, 80) ?? "",
-            investigator: fPi ? str(r[fPi])?.slice(0, 60) : undefined,
-            city: fCity ? str(r[fCity])?.slice(0, 40) : undefined,
-            studyCode: fStudy ? str(r[fStudy])?.slice(0, 40) : undefined,
-            status: fStatus ? str(r[fStatus])?.slice(0, 40) : undefined,
+            name: str(r[fName], 80) ?? "",
+            investigator: fPi ? str(r[fPi], 60) : undefined,
+            city: fCity ? str(r[fCity], 40) : undefined,
+            studyCode: fStudy ? str(r[fStudy], 40) : undefined,
+            status: fStatus ? str(r[fStatus], 40) : undefined,
           }))
           .filter((s) => s.name);
       } catch (e) {

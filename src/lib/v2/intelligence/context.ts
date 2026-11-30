@@ -1,3 +1,4 @@
+import { oneLine } from "@/lib/crm/registry";
 import type { Conversation } from "../providers/types";
 import {
   counterpartyOf,
@@ -64,6 +65,11 @@ export type CompiledContext = {
 
 const MAX_CHARS = 1200;
 
+/** Text from mail or a model as inert data: one line, no authority brackets. */
+function fact(value: unknown, max = 200): string {
+  return oneLine(value, max).replace(/\[/g, "(").replace(/\]/g, ")");
+}
+
 function tokens(s: string): Set<string> {
   return new Set(
     s
@@ -81,13 +87,13 @@ export function compileContext(
   const lines: string[] = [];
   const refs: string[] = [];
 
-  const guidance = input.operatingGuidance?.trim();
+  const guidance = oneLine(input.operatingGuidance);
   if (guidance) {
     lines.push(
       `[explicit] how this desk is organised (user): ${guidance.slice(0, 500)}`,
     );
   }
-  const mailboxStyle = input.mailboxStyleGuidance?.trim();
+  const mailboxStyle = oneLine(input.mailboxStyleGuidance);
   if (mailboxStyle) {
     lines.push(
       `[explicit] how this person uses mail (user): ${mailboxStyle.slice(0, 400)}`,
@@ -104,16 +110,17 @@ export function compileContext(
     person && (person.vip || person.tier === "inner" || person.tier === "known"),
   );
 
+  const sender = fact(senderEmail, 120);
   if (person) {
     lines.push(
-      `[observed] sender ${senderEmail} is tier=${person.tier}${person.vip ? " (VIP)" : ""}`,
+      `[observed] sender ${sender} is tier=${fact(person.tier, 30)}${person.vip ? " (VIP)" : ""}`,
     );
     refs.push(`person:${senderEmail}`);
   } else if (senderEmail) {
-    lines.push(`[observed] sender ${senderEmail} has no prior relationship on record`);
+    lines.push(`[observed] sender ${sender} has no prior relationship on record`);
   }
   if (senderIsInternal) {
-    lines.push(`[system] sender is inside your organization (${input.ownDomain})`);
+    lines.push(`[system] sender is inside your organization (${fact(input.ownDomain, 120)})`);
   }
 
   const placement = (input.placements ?? []).filter(
@@ -161,7 +168,7 @@ export function compileContext(
     const matter = input.matters.find((item) => item.id === matterMatch.matterId);
     if (matter) {
       lines.push(
-        `[inference] may continue the live matter "${matter.title}" (conservative relation match)`,
+        `[inference] may continue the live matter "${fact(matter.title, 120)}" (conservative relation match)`,
       );
       refs.push(`matter:${matter.id}`);
     }
@@ -172,7 +179,7 @@ export function compileContext(
     [...tokens(i)].some((t) => interestHaystack.has(t)),
   );
   for (const interest of relevantInterests) {
-    lines.push(`[explicit] you said you care about: ${interest}`);
+    lines.push(`[explicit] you said you care about: ${oneLine(interest, 200)}`);
     refs.push(`interest:${interest}`);
   }
 

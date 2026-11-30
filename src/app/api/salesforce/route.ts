@@ -1,10 +1,11 @@
 import { syncSalesforce } from "@/lib/crm/salesforce-sync";
 import { requireMailSession } from "@/lib/mail/session";
 import {
+  hasControlChars,
   loadSalesforce,
   parseSalesforceReport,
+  sanitizeRegistry,
   saveSalesforce,
-  type SalesforceRegistry,
 } from "@/lib/store/salesforce";
 import {
   clearConnection,
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as {
     action?: "sync" | "clear" | "app" | "disconnect";
     report?: string;
-    registry?: SalesforceRegistry;
+    registry?: unknown;
     clientId?: string;
     clientSecret?: string;
     sandbox?: boolean;
@@ -141,7 +142,15 @@ export async function POST(req: Request) {
     }
   }
 
-  const registry = body.registry ?? parseSalesforceReport(body.report ?? "");
+  if (body.registry !== undefined && hasControlChars(body.registry)) {
+    return NextResponse.json(
+      { error: "Registry fields cannot contain line breaks or control characters" },
+      { status: 400 },
+    );
+  }
+  const registry = sanitizeRegistry(
+    body.registry ?? parseSalesforceReport(body.report ?? ""),
+  );
   if (registry.studies.length === 0 && registry.opportunities.length === 0) {
     return NextResponse.json(
       { error: "No study or opportunity codes found in that report" },

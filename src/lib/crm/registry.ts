@@ -45,6 +45,105 @@ export type SalesforceRegistry = {
   syncedAt?: string;
 };
 
+/**
+ * Characters that can end a line or hide text once a field is placed in a
+ * prompt: C0/C1 controls (CR, LF, VT, FF, NEL, NUL…), the Unicode line and
+ * paragraph separators, zero-width and bidi format marks.
+ */
+const LINE_BREAKING =
+  /[\p{Cc}\p{Zl}\p{Zp}\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/u;
+const LINE_BREAKING_OR_SPACE =
+  /[\s\p{Cc}\p{Zl}\p{Zp}\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]+/gu;
+
+/** True when any string anywhere inside `value` carries a control/line-break character. */
+export function hasControlChars(value: unknown): boolean {
+  if (typeof value === "string") return LINE_BREAKING.test(value);
+  if (Array.isArray(value)) return value.some(hasControlChars);
+  if (value && typeof value === "object") {
+    return Object.entries(value).some(
+      ([k, v]) => LINE_BREAKING.test(k) || hasControlChars(v),
+    );
+  }
+  return false;
+}
+
+/**
+ * One line of plain text: every run of whitespace, control, or line-break
+ * characters collapses to a single space. Non-strings become "".
+ */
+export function oneLine(value: unknown, max?: number): string {
+  if (typeof value !== "string") return "";
+  const flat = value.replace(LINE_BREAKING_OR_SPACE, " ").trim();
+  return max != null ? Array.from(flat).slice(0, max).join("").trim() : flat;
+}
+
+function field(value: unknown, max: number): string | undefined {
+  return oneLine(value, max) || undefined;
+}
+
+function list(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value)
+    ? value.filter(
+        (v): v is Record<string, unknown> => Boolean(v) && typeof v === "object",
+      )
+    : [];
+}
+
+/**
+ * Coerce anything claiming to be a registry into the registry shape, with
+ * every text field reduced to one bounded line. Every write goes through
+ * this, whether it came from the API, a pasted report, or posted JSON.
+ */
+export function sanitizeRegistry(input: unknown): SalesforceRegistry {
+  const reg = (input && typeof input === "object" ? input : {}) as Record<
+    string,
+    unknown
+  >;
+  const studies: SalesforceStudy[] = list(reg.studies)
+    .map((s) => ({
+      code: oneLine(s.code, 60),
+      name: field(s.name, 90),
+      account: field(s.account, 60),
+      status: field(s.status, 40),
+      phase: field(s.phase, 30),
+    }))
+    .filter((s) => s.code);
+  const opportunities: SalesforceOpportunity[] = list(reg.opportunities)
+    .map((o) => ({
+      code: oneLine(o.code, 60),
+      name: field(o.name, 90),
+      account: field(o.account, 60),
+      stage: field(o.stage, 40),
+      amount:
+        typeof o.amount === "number" && Number.isFinite(o.amount)
+          ? o.amount
+          : undefined,
+      closeDate: field(o.closeDate, 30),
+      owner: field(o.owner, 60),
+    }))
+    .filter((o) => o.code);
+  const sites: SalesforceSite[] = list(reg.sites)
+    .map((s) => ({
+      name: oneLine(s.name, 80),
+      investigator: field(s.investigator, 60),
+      city: field(s.city, 40),
+      studyCode: field(s.studyCode, 40),
+      status: field(s.status, 40),
+    }))
+    .filter((s) => s.name);
+  return {
+    studies,
+    opportunities,
+    sites,
+    ...(reg.source === "api" || reg.source === "report"
+      ? { source: reg.source }
+      : {}),
+    ...(field(reg.studyObject, 80) ? { studyObject: field(reg.studyObject, 80) } : {}),
+    ...(field(reg.siteObject, 80) ? { siteObject: field(reg.siteObject, 80) } : {}),
+    ...(field(reg.syncedAt, 40) ? { syncedAt: field(reg.syncedAt, 40) } : {}),
+  };
+}
+
 /** $88,180 → "$88k"; small values keep their precision */
 export function formatAmount(amount: number): string {
   if (amount >= 1_000_000)
@@ -134,13 +233,13 @@ export function parseSalesforceReport(text: string): SalesforceRegistry {
     const cells = split(line);
     const rawCode = (iCode >= 0 ? cells[iCode] : "") || "";
     const codeMatch = rawCode.match(CODE_PATTERN)?.[0] ?? rawCode;
-    const code = codeMatch?.trim();
+    const code = oneLine(codeMatch, 60);
     if (!code) continue;
     const rec = {
       code,
-      name: iName >= 0 ? cells[iName]?.slice(0, 80) : undefined,
-      account: iAccount >= 0 ? cells[iAccount]?.slice(0, 60) : undefined,
-      status: iStage >= 0 ? cells[iStage]?.slice(0, 40) : undefined,
+      name: iName >= 0 ? field(cells[iName], 80) : undefined,
+      account: iAccount >= 0 ? field(cells[iAccount], 60) : undefined,
+      status: iStage >= 0 ? field(cells[iStage], 40) : undefined,
     };
     if (/^rfq/i.test(code)) {
       opportunities.push({ ...rec, stage: rec.status });
