@@ -1100,15 +1100,10 @@ export async function classifyInboxWithAssistant(
       candidates.push(item);
       continue;
     }
-    // A learned mute is SENDER-level; records are MESSAGE-level. The
-    // same airline that spams you also sends the receipt you'll search
-    // for at tax time — "learned delete" never swallows a record; the
-    // AI reads it and files it properly instead.
-    const learnedRecord =
-      learned &&
-      learned.action === "delete_now" &&
-      /(receipt|itinerary|invoice|statement|confirmation)/i.test(item.subject);
-    if (learned && !learnedRecord) {
+    // From and Subject are unauthenticated: record-sounding subject words
+    // ("receipt", "invoice", …) are attacker-chosen and must not lift a
+    // learned delete. Only the needs-you escape above pierces it.
+    if (learned) {
       const verb = learned.dominant === "trash" ? "deleted" : "archived";
       results.set(item.id, {
         action: learned.action,
