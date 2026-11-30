@@ -12,6 +12,7 @@ import {
   codeLabels,
   formatAmount,
   normalizeCode,
+  oneLine,
   opportunityIndex,
   type SalesforceRegistry,
 } from "@/lib/crm/registry";
@@ -79,6 +80,16 @@ const PACKET_MAX_CHARS = 1000;
 
 const FREEMAIL =
   /^(gmail|googlemail|outlook|hotmail|live|yahoo|ymail|aol|icloud|me|msn|proton|protonmail|comcast|sbcglobal|att|verizon)\./;
+
+/**
+ * Any value from outside the compiler — a CRM field, a display name, a
+ * calendar subject, a model-written title — as inert text inside one line:
+ * no line breaks, and no brackets, so it can never start a new line or
+ * carry its own authority label.
+ */
+function fact(value: unknown, max = 200): string {
+  return oneLine(value, max).replace(/\[/g, "(").replace(/\]/g, ")");
+}
 
 /** The company (or person, for freemail) an address belongs to. */
 function counterpartyLabel(email: string, ownDomain: string): string {
@@ -151,16 +162,19 @@ function crmLine(
     const k = normalizeCode(raw);
     const opp = opps.get(k);
     if (opp) {
+      const close = fact(opp.closeDate, 30);
       const bits = [
-        opp.code.toUpperCase(),
-        opp.account,
-        opp.stage,
-        opp.amount ? formatAmount(opp.amount) : "",
-        opp.closeDate ? `closes ${opp.closeDate}` : "",
+        fact(opp.code, 60).toUpperCase(),
+        fact(opp.account, 60),
+        fact(opp.stage, 40),
+        typeof opp.amount === "number" && Number.isFinite(opp.amount) && opp.amount
+          ? formatAmount(opp.amount)
+          : "",
+        close ? `closes ${close}` : "",
       ].filter(Boolean);
       return { text: bits.join(" — "), ref: `crm:${k}` };
     }
-    const label = labels.get(k);
+    const label = fact(labels.get(k));
     if (label) return { text: label, ref: `crm:${k}` };
   }
   return null;
@@ -187,7 +201,9 @@ export function compileEmailContext(
   const senderBits: string[] = [];
   if (person?.vip) senderBits.push("VIP — you pinned them [explicit]");
   else if (person?.tier && person.tier !== "machine") {
-    senderBits.push(`${person.tier} [${person.by === "ai" ? "inference" : "observed"}]`);
+    senderBits.push(
+      `${fact(person.tier, 30)} [${person.by === "ai" ? "inference" : "observed"}]`,
+    );
   }
   if (sig.relationship === "engaged") {
     senderBits.push(`you email them (sent ${sig.sentTo}) [observed]`);
@@ -202,17 +218,18 @@ export function compileEmailContext(
   }
   if (ctx.inContacts) senderBits.push("in your saved contacts [explicit]");
   if ((sig.keptFrom ?? 0) > 0) senderBits.push(`you keep their mail (${sig.keptFrom}) [observed]`);
-  const who = input.fromName || counterparty || email;
+  const who = fact(input.fromName, 80) || fact(counterparty, 80) || fact(email, 120);
+  const addr = fact(email, 120);
   if (senderBits.length) {
-    lines.push(`SENDER: ${who} <${email}> — ${senderBits.join("; ")}`);
+    lines.push(`SENDER: ${who} <${addr}> — ${senderBits.join("; ")}`);
     refs.push(`person:${email}`);
   } else {
     // Absence is evidence: no relationship on record at all.
-    lines.push(`SENDER: ${who} <${email}> — no prior relationship on record [observed]`);
+    lines.push(`SENDER: ${who} <${addr}> — no prior relationship on record [observed]`);
   }
 
   // MEETING — a shared calendar event with this sender
-  const meet = meetingLabel(ctx.meeting);
+  const meet = fact(meetingLabel(ctx.meeting), 80);
   if (meet) {
     lines.push(`MEETING: ${meet} [calendar]`);
     refs.push(`calendar:${ctx.meeting?.subject ?? ""}`);
@@ -223,9 +240,10 @@ export function compileEmailContext(
     const hit = bestPriorMatter(email, hay, counterparty, sources.priorMatters);
     if (hit) {
       const conf = Math.min(0.95, 0.6 + hit.score * 0.1).toFixed(2);
+      const narrative = fact(hit.matter.narrative, 240);
       lines.push(
-        `LIKELY MATTER: ${hit.matter.title}${
-          hit.matter.narrative ? ` — ${hit.matter.narrative}` : ""
+        `LIKELY MATTER: ${fact(hit.matter.title, 120)}${
+          narrative ? ` — ${narrative}` : ""
         } [inference ${conf}]`,
       );
       refs.push(`matter:${hit.matter.id}`);
@@ -247,10 +265,11 @@ export function compileEmailContext(
     const codes = (hay.match(CODE_PATTERN) ?? []).map((c) => normalizeCode(c));
     const sig = latestSignalFor(sources.workSignals, [counterparty, ...codes]);
     if (sig) {
-      const when = sig.at.slice(0, 10);
-      const mins = sig.minutes ? ` (${sig.minutes}m)` : "";
+      const when = fact(sig.at, 10);
+      const mins =
+        typeof sig.minutes === "number" && sig.minutes ? ` (${sig.minutes}m)` : "";
       lines.push(
-        `WORK: you ${sig.kind} "${sig.label}"${mins} on ${when} — this concern is active [observed]`,
+        `WORK: you ${fact(sig.kind, 20)} "${fact(sig.label, 120)}"${mins} on ${when} — this concern is active [observed]`,
       );
       refs.push(`work:${sig.source}:${sig.ref ?? sig.label}`);
     }

@@ -1,5 +1,5 @@
 import { accountKey, kvGet, kvSet } from "@/lib/store/kv";
-import type { SalesforceRegistry } from "@/lib/crm/registry";
+import { sanitizeRegistry, type SalesforceRegistry } from "@/lib/crm/registry";
 
 /**
  * SALESFORCE REGISTRY — persistence only. Types and pure helpers live in
@@ -17,7 +17,8 @@ function keyFor(accountEmail: string) {
 export async function loadSalesforce(
   accountEmail: string,
 ): Promise<SalesforceRegistry> {
-  return (await kvGet<SalesforceRegistry>(keyFor(accountEmail))) ?? EMPTY;
+  const stored = await kvGet<SalesforceRegistry>(keyFor(accountEmail));
+  return stored ? sanitizeRegistry(stored) : EMPTY;
 }
 
 export async function saveSalesforce(
@@ -25,7 +26,7 @@ export async function saveSalesforce(
   reg: SalesforceRegistry,
 ): Promise<void> {
   await kvSet(keyFor(accountEmail), {
-    ...reg,
+    ...sanitizeRegistry(reg),
     syncedAt: new Date().toISOString(),
   });
 }
