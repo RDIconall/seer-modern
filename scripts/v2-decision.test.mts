@@ -67,7 +67,7 @@ assert.equal(
 
 // A person wrote to you by name → veto. This is the referral case: the sender
 // was not yet a contact and the note raised no obligation, so every other veto
-// stayed silent and a letter from a family friend reached "Safe to delete".
+// stayed silent and a personal letter reached "Safe to delete".
 {
   const r = validateDelete({ home: "delete" }, { ...SAFE, isHumanCorrespondence: true });
   assert.equal(r.home, "record");
