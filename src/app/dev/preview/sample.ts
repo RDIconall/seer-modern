@@ -325,7 +325,7 @@ atlas.push(
     "Clinical Data Manager candidate Sravya Buddha",
     "Senior controller candidate evaluation",
     "Project Controller candidate Habib Masso referral",
-    "Sadanand Palekar recruiting referral",
+    "Sam Sender recruiting referral",
   ]),
   ...filler("quality", [
     "Quality Management System SOPs, CAPAs, and CAP inspection updates",
@@ -403,7 +403,7 @@ const undecided: ConversationRow[] = [
   ),
   row(
     "Resume of a friend's niece",
-    "Sadanand Palekar",
+    "Sam Sender",
     "Personal referral for a candidate.",
     "recruiting",
     "Other",
