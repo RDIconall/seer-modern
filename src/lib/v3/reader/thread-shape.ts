@@ -21,7 +21,7 @@ import { readableHtml } from "@/lib/v3/reader/email-html";
  */
 
 const QUOTE_MARKERS: RegExp[] = [
-  // "On Friday, 7 August 2026 at 10:57, Sadanand Palekar wrote:"
+  // "On Friday, 7 August 2026 at 10:57, Vikram Desai wrote:"
   /^\s*On\b[\s\S]{0,200}?\bwrote:\s*$/,
   // Outlook's divider, in the several shapes it ships in.
   /^\s*-{2,}\s*Original Message\s*-{2,}\s*$/i,

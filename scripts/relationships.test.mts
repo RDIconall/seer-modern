@@ -31,11 +31,11 @@ check("a saved contact is a known sender, case-insensitively", () => {
   const known = knownSenders({
     personal: {
       builtAt: "2026-08-09",
-      contacts: ["Phillip@BizDevLabs.ca"],
+      contacts: ["Dennis@BizDevLabs.ca"],
       events: [],
     },
   });
-  assert.ok(known.has("phillip@bizdevlabs.ca"));
+  assert.ok(known.has("dennis@bizdevlabs.ca"));
 });
 
 check("a VIP and an inner/known tier person are known senders", () => {

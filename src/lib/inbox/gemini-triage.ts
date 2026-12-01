@@ -1214,7 +1214,7 @@ export async function classifyInboxWithAssistant(
         rel !== "engaged" &&
         !RECORD_HINT.test(`${item.subject} ${item.snippet}`);
       // A PERSON's mail never trusts a dismissive label: an old prompt
-      // filing Rebecca's follow-up as "archive" must not stick — real
+      // filing Tessa's follow-up as "archive" must not stick — real
       // people always get a current judgment.
       const personDismissed = personTier && DISMISSIVE.has(labeled);
       // Labels aren't versioned — an old prompt's "ignore" lives on the

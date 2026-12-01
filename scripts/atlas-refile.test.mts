@@ -75,7 +75,7 @@ try {
   // The mail the reader already promoted, filed by hand onto that same matter.
   const promoted = await seedInboxMail(
     "RD007704 stability extension",
-    "sandra@roche.com",
+    "tessa@roche.com",
     "Please countersign the RD007704 amendment",
   );
   const matter = await db.pool.query<{ id: string }>(
