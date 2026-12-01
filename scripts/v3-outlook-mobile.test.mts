@@ -18,7 +18,7 @@ const html = renderToString(
     onCommands: noop,
   }),
 );
-assert.match(html, /Roche RD007704 stability extension/);
+assert.match(html, /Roche RD000123 stability extension/);
 assert.match(html, /Dashboard redesign/);
 assert.match(html, /Send Amy the estimate by Friday/, "the person's own next step shows");
 assert.match(html, /Countersign RMS Amendment #01/, "Seer's wording shows where the person wrote none");

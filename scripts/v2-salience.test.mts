@@ -78,7 +78,7 @@ function convo(messages: Message[]): Conversation {
 // than the broadcast above, purely from recipients + the read's owner call.
 {
   const c = convo([
-    msg("global.mybuy@roche.com", ["conall@rditrials.com"], "Conall, your response is required on event TZC0430556"),
+    msg("global.mybuy@roche.com", ["conall@rditrials.com"], "Conall, your response is required on event TZC0000123"),
   ]);
   const s = computeSalience({
     read: { owner: "you", obligation: false, ask: "Respond to the event" },

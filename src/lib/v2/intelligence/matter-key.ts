@@ -12,13 +12,14 @@
  */
 
 /**
- * Project, study, and sourcing-event codes used across this corpus:
- * RD007704, RCD_2818, BIM_2747, LMD_2801, TGRP32, EUR2875, TZC0430556,
- * 2026P-073. These are the most reliable identity signal available — when two
- * conversations carry the same code they are the same work.
+ * Project, study, and sourcing-event codes, in the shapes mail uses them
+ * (synthetic examples): RD000123, RCD_1001, BIM_1002, LMD_1003, TGRP01,
+ * EUR1004, TZC0000123, 2099P-001. These are the most reliable identity signal
+ * available — when two conversations carry the same code they are the same
+ * work.
  */
 // Note: a trailing \b is wrong here — codes are routinely followed by an
-// underscore ("TZC0430556_MC", "RCD_2818_TMS") and `_` is a word character, so
+// underscore ("TZC0000123_MC", "RCD_1001_TMS") and `_` is a word character, so
 // \b never fires. A negative lookahead on digits is the correct terminator.
 const CODE_PATTERNS: RegExp[] = [
   /\b(?:LABSOP|RCD|TGRP|CAPA|QMP|CLP|BIM|LMD|EUR|SOP|RD|WI)[-_ ]?\d{1,7}(?!\d)/gi,
@@ -84,7 +85,7 @@ export function extractCodes(text: string): string[] {
   const found = new Set<string>();
   for (const pattern of CODE_PATTERNS) {
     for (const match of text.matchAll(pattern)) {
-      // Normalize RD 007704 / RD-007704 / rd_007704 to a single key.
+      // Normalize RD 000123 / RD-000123 / rd_000123 to a single key.
       found.add(match[0].toUpperCase().replace(/[-_\s]/g, ""));
     }
   }
