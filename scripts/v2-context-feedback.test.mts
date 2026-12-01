@@ -40,7 +40,7 @@ const base: ContextInput = {
     {
       id: "matter-anti-tpo",
       title: "Roche anti-TPO sample collection",
-      codes: ["RCD2904"],
+      codes: ["RCD1005"],
       counterparty: "roche",
       userAuthored: false,
     },
@@ -84,8 +84,8 @@ assert.match(styled.text, /leave mail in the Inbox/);
 
 const coded = compileContext(
   conversation(
-    "RCD_2904 sample collection update",
-    "The RCD_2904 collection plan needs review.",
+    "RCD_1005 sample collection update",
+    "The RCD_1005 collection plan needs review.",
   ),
   base,
 );

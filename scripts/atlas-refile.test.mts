@@ -74,13 +74,13 @@ try {
 
   // The mail the reader already promoted, filed by hand onto that same matter.
   const promoted = await seedInboxMail(
-    "RD007704 stability extension",
+    "RD000123 stability extension",
     "sandra@roche.com",
-    "Please countersign the RD007704 amendment",
+    "Please countersign the RD000123 amendment",
   );
   const matter = await db.pool.query<{ id: string }>(
     `insert into seer.matters (account_id, title, org_unit)
-     values ($1, 'Roche RD007704 stability extension', 'roche') returning id`,
+     values ($1, 'Roche RD000123 stability extension', 'roche') returning id`,
     [accountId],
   );
   const matterId = matter.rows[0].id;

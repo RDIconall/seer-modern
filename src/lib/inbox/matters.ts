@@ -74,7 +74,7 @@ function cleanModelError(msg: string): string {
 /**
  * MATTERS — the inbox as a unit, not a pile of emails. What stays in
  * the inbox stays for a reason; matters are those reasons, tracked:
- * "RD006873 budget dispute", "CAP inspection follow-ups", "Fluxergy
+ * "RD000456 budget dispute", "CAP inspection follow-ups", "Fluxergy
  * NDA". The brief narrates the state of your work life from them, and
  * it REMEMBERS: yesterday's matters are today's starting point.
  */
@@ -118,7 +118,7 @@ export type Matter = {
   category: string;
   /** Resolved against the user's function registry, verbatim */
   orgUnit: string;
-  /** Study/opportunity branch inside the function, e.g. "RCD_2818" */
+  /** Study/opportunity branch inside the function, e.g. "RCD_1001" */
   subUnit?: string;
   /** What finishing this matter actually achieves — the project goal */
   goal?: string;
@@ -803,7 +803,7 @@ function titleTokens(title: string): Set<string> {
 /**
  * Are two titles the same work? Equal word sets, or one contained in the
  * other ("Abbott sample requests" inside "Abbott K2EDTA sample request
- * 2026P-073"). Containment needs two words, so a bare counterparty name
+ * 2099P-001"). Containment needs two words, so a bare counterparty name
  * cannot swallow every matter it appears in — and partial overlap is NOT
  * enough: "Roche anti-TPO SOW" and "Roche stability SOW" are two deals.
  */

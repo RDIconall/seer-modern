@@ -107,7 +107,7 @@ const matter = (
 
 const atlas: MatterCard[] = [
   matter(
-    "Roche RD007704 Gabapentin stability extension",
+    "Roche RD000123 Gabapentin stability extension",
     "operations — studies",
     "roche",
     [
@@ -131,12 +131,12 @@ const atlas: MatterCard[] = [
     "Amendment awaiting your countersignature",
   ),
   matter(
-    "Roche RCD_2904 Anti-TPO sample collection",
+    "Roche RCD_1005 Anti-TPO sample collection",
     "operations — studies",
     "roche",
     [
       row(
-        "Project Update: RCD_2904 Anti-TPO",
+        "Project Update: RCD_1005 Anti-TPO",
         "Sandra Yasavul",
         "CRF and database due before 14 August.",
         "operations — studies",
@@ -201,7 +201,7 @@ const atlas: MatterCard[] = [
     ],
   ),
   matter(
-    "Advarra IRB ICF review — RCD_2850 Ju Dong Yang study",
+    "Advarra IRB ICF review — RCD_1006 Ju Dong Yang study",
     "quality",
     "advarra",
     [
@@ -281,10 +281,10 @@ const atlas: MatterCard[] = [
 atlas.push(
   ...filler("operations — studies", [
     "Tosoh AIA-CL300 white paper review",
-    "Study RCD_2850 IRB submissions and ICF review",
+    "Study RCD_1006 IRB submissions and ICF review",
     "Advarra CIRBI study approvals and notices",
-    "Roche study RD006873 consolidated budget",
-    "TGRP32 study operations and DMP review",
+    "Roche study RD000456 consolidated budget",
+    "TGRP01 study operations and DMP review",
     "Roche TIB sample collection protocol",
     "Bond Trials lead ingestion setup",
     "Everolimus study site leadership",
@@ -303,7 +303,7 @@ atlas.push(
     "NanoMosaic POD assay proposal",
   ]),
   ...filler("sales — contracting", [
-    "Roche RCD_2818 Transplant Mass Spec proposal",
+    "Roche RCD_1001 Transplant Mass Spec proposal",
     "Roche Diagnostics PO P002003098 acknowledgement",
     "Thermo Fisher ELIA GAD65 sample pricing",
     "Liftric NDA execution and software partnership",

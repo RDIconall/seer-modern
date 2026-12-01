@@ -84,10 +84,10 @@ check("genuinely different work stays separate", () => {
 
 check("the fullest account leads, and urgency is the loudest", () => {
   const out = mergeMatters([
-    { m: matter("thin", "Abbott request 2026P-073", 1), threads: ["t1"] },
+    { m: matter("thin", "Abbott request 2099P-001", 1), threads: ["t1"] },
     {
       m: {
-        ...matter("rich", "Abbott request 2026P-073 whole blood", 3),
+        ...matter("rich", "Abbott request 2099P-001 whole blood", 3),
         people: [{ name: "Ajda Guttormsen", relationship: "client — new" }],
       },
       threads: ["t1", "t2", "t3"],
@@ -102,7 +102,7 @@ check("the fullest account leads, and urgency is the loudest", () => {
 check("a longer name for the same work merges (containment)", () => {
   const out = mergeMatters([
     { m: matter("short", "Abbott sample requests"), threads: ["t1"] },
-    { m: matter("long", "Abbott K2EDTA sample request 2026P-073"), threads: ["t2"] },
+    { m: matter("long", "Abbott K2EDTA sample request 2099P-001"), threads: ["t2"] },
   ]);
   assert.equal(out.length, 1, `expected 1 matter, got ${out.length}`);
 });

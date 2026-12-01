@@ -14,12 +14,12 @@ import {
 } from "../src/lib/v2/intelligence/matter-key.ts";
 
 // --- Code extraction (the strongest identity signal) ---
-assert.deepEqual(extractCodes("Roche study RD007704"), ["RD007704"]);
-assert.deepEqual(extractCodes("RD 007704 testing schedule"), ["RD007704"]);
-assert.deepEqual(extractCodes("RCD_2818 Transplant Drug Study"), ["RCD2818"]);
-assert.ok(extractCodes("Event TZC0430556_MC negative samples").includes("TZC0430556"));
-// Codes are normalized (separators stripped) so "2026P-073" and "2026P073" tie.
-assert.ok(extractCodes("Abbott K2EDTA Whole Blood request 2026P-073").includes("2026P073"));
+assert.deepEqual(extractCodes("Roche study RD000123"), ["RD000123"]);
+assert.deepEqual(extractCodes("RD 000123 testing schedule"), ["RD000123"]);
+assert.deepEqual(extractCodes("RCD_1001 Transplant Drug Study"), ["RCD1001"]);
+assert.ok(extractCodes("Event TZC0000123_MC negative samples").includes("TZC0000123"));
+// Codes are normalized (separators stripped) so "2099P-001" and "2099P001" tie.
+assert.ok(extractCodes("Abbott K2EDTA Whole Blood request 2099P-001").includes("2099P001"));
 assert.deepEqual(extractCodes("Weekly shipping insights"), []);
 
 // --- Counterparty from sender ---
@@ -55,11 +55,11 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 
 // --- Study code ties conversations even when the prose differs completely ---
 {
-  const existing = [roche("Sample stability programme", ["RD007704"])];
+  const existing = [roche("Sample stability programme", ["RD000123"])];
   const match = resolveMatterMatch(
     {
       title: "Required retrofits for 3rd analyzer",
-      text: "FW: RMS Amendment #01 to SOW #003 RD007704 Sample Stability",
+      text: "FW: RMS Amendment #01 to SOW #003 RD000123 Sample Stability",
       counterparty: "roche",
     },
     existing,
@@ -231,11 +231,11 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
 
 // --- Automated and human mail tie identically when it's the same work ---
 {
-  const existing = [roche("Anti-TPO MC panel sourcing", ["TZC0430556"])];
+  const existing = [roche("Anti-TPO MC panel sourcing", ["TZC0000123"])];
   const match = resolveMatterMatch(
     {
       title: "INFORM: Event closed for participation",
-      text: "Event TZC0430556_MC negative samples for Anti-TPO II FDA hold is closed",
+      text: "Event TZC0000123_MC negative samples for Anti-TPO II FDA hold is closed",
       counterparty: "roche",
     },
     existing,
@@ -260,9 +260,9 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
       "INFORM: New post in discussion: 024146-Jul2026",
       "INFORM: New post in discussion: 024146-Jul2026 by Raiane Sousa Gaspar",
       "roche",
-      "discussion about RD007704 stability",
+      "discussion about RD000123 stability",
     ),
-    "Roche RD007704",
+    "Roche RD000123",
   );
   // No model name, no code: strip the noise and qualify with the counterparty.
   assert.equal(
