@@ -54,7 +54,7 @@ Distinguish a GENERIC BROADCAST from a DIRECT DEMAND. A sourcing/procurement not
 
 Use the CONTEXT block as sourced evidence: [explicit]/[system] outrank your reading; [inference] is a hint. Absence of relationship is itself evidence toward fyi/disposable — but a real ask, signature, or deadline in the body always wins.`;
 
-/** "Raiane Sousa Gaspar <raiane@roche.com>" — what a paste would show. */
+/** "Alex Example <alex@example.com>" — what a paste would show. */
 function addressLine(a: { email: string; name?: string }): string {
   return a.name && a.name !== a.email ? `${a.name} <${a.email}>` : a.email;
 }

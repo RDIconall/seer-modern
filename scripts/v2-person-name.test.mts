@@ -14,7 +14,7 @@ import { personName } from "../src/lib/v2/view/person-name.ts";
 
 // THE CASE: a directory sort key becomes a name.
 assert.equal(personName("Yasavul, Sandra"), "Sandra Yasavul");
-assert.equal(personName("Sousa Gaspar, Raiane"), "Raiane Sousa Gaspar");
+assert.equal(personName("Example Doe, Alex"), "Alex Example Doe");
 assert.equal(personName("Chronopoulos, John A"), "John A Chronopoulos");
 assert.equal(personName("Wu, Lauren D."), "Lauren D. Wu");
 assert.equal(personName("Hong, Ray  L"), "Ray  L Hong");

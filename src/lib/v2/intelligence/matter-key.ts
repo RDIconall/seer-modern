@@ -119,7 +119,7 @@ export function significantWords(text: string): Set<string> {
 /**
  * A readable name for a unit of work when the read didn't supply one. An email
  * subject is not a matter name — "INFORM: New post in discussion: 024146-Jul2026
- * by Raiane Sousa Gaspar" describes a notification, not a concern. Strip the
+ * by Alex Example" describes a notification, not a concern. Strip the
  * transport noise and, where a code and counterparty exist, name it after the
  * work itself.
  */
