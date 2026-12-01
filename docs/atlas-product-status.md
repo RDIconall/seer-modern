@@ -81,7 +81,7 @@ to do its own job.
 | "Why keywords at all? Send everything for full meaning up front" | ⚠️ Deep read decides every email's fate; sender-shape delete rule dead. **Grader still runs in cron** (`classifyInboxWithAssistant` in `cron/sync`) to annotate `guide` text; nothing load-bearing depends on it. Full removal pending. |
 | "It's a state of what's going on in the work life" | ✅ Matters carry narrative / owner / urgency, carried day to day. |
 | "Smart summaries by tracking all the matters left in my inbox" | ⚠️ Clustering + memory built. **The forecast lens (Now/Next/Waiting/At risk/Quiet) is computed on every brief but rendered nowhere.** |
-| "The Abbott one — matters aren't getting threaded" | ✅ One concern = one matter; conversations under it. Covered by `mergeMatters` test. |
+| "The sample-requests one — matters aren't getting threaded" | ✅ One concern = one matter; conversations under it. Covered by `mergeMatters` test. |
 | Context-full prompts ("Sandy is a board member, we just had a board meeting") | ✅ Context compiler feeds each read relationship / calendar / likely matter / CRM / behavior, with provenance. `brain/context.ts` |
 | "No reason to limit matters per person" | ✅ 14-matter prompt ceiling removed; chunking is cost-only. |
 

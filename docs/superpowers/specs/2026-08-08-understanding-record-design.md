@@ -67,7 +67,7 @@ type Understanding = {
   amounts?: number[];    // extracted deterministically, not by the model
   entities: string[];    // companies and people named
   signature?: {          // present ⇒ a document awaits the user's signature
-    document: string;    // "UC Davis Mutual CDA"
+    document: string;    // "Northwind University Mutual CDA"
     counterparty?: string;
     platform?: string;   // "Adobe Sign" | "DocuSign" | …
   };

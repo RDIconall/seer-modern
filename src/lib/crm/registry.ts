@@ -4,7 +4,7 @@
  */
 
 export type SalesforceStudy = {
-  /** RCD_2818, RD007704, LMD_1234 — the code that appears in mail */
+  /** RCD_0001, RD000001, LMD_1234 — the code that appears in mail */
   code: string;
   name?: string;
   account?: string;
@@ -53,7 +53,7 @@ export function formatAmount(amount: number): string {
   return `$${Math.round(amount)}`;
 }
 
-/** Normalize a code for matching: RCD-2818, rcd_2818, RCD 2818 → RCD2818 */
+/** Normalize a code for matching: RCD-0001, rcd_0001, RCD 0001 → RCD0001 */
 export function normalizeCode(code: string): string {
   return code.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }

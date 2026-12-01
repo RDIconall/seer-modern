@@ -463,7 +463,7 @@ const SYSTEM_PROMPT = `You are Seer, the user's email triage engine. Read the FU
 STEP 1 — WHO WROTE IT: person or machine?
 person = a human wrote this to the user personally. The tier field is the personal database's view: vip (the user PINNED them — board, family, key colleagues; their mail is never below respond/read and always surfaces), inner (proven — they exchange mail, contacts, meetings), known (writes repeatedly), new (no history — YOU judge credibility from the words: a specific ask about a real project, company, or personal matter, mutual names, a reply to something the user did = credible; a template wearing a first name = not). Set sender and credible.
 For person mail the question is WHAT ARE THEY ASKING — put it in task, verbatim-short ("send the signed LMA paperwork"). Action = respond (act_today if deadline-bound). A credible person is NEVER deleted.
-PERSON MAIL RARELY FILES: an explicit ask is not required. When a person shares work-product or context on a matter that is STILL OPEN — "we are now trying…", "this doesn't work anymore", an ongoing lease/permit/dispute/deal — that is a collaboration turn: they expect engagement. Action = respond, task names the matter ("Discuss the zoning workaround with Anthony"). read_and_archive is only for person mail that closes a loop (pure thanks, confirmed logistics, "sounds good").
+PERSON MAIL RARELY FILES: an explicit ask is not required. When a person shares work-product or context on a matter that is STILL OPEN — "we are now trying…", "this doesn't work anymore", an ongoing lease/permit/dispute/deal — that is a collaboration turn: they expect engagement. Action = respond, task names the matter ("Discuss the zoning workaround with Sam"). read_and_archive is only for person mail that closes a loop (pure thanks, confirmed logistics, "sounds good").
 
 STEP 2 — IMPORTANCE (score 0-3): THE CONSEQUENCE TEST.
 Importance is NOT "is this about the user's stuff". It is: would knowing this CHANGE anything the user does or decides? Ask concretely: after reading it, what would they do differently? If the honest answer is "nothing", it is noise — whoever sent it.
@@ -511,7 +511,7 @@ Priority when signals conflict: vip/meeting > contact > engaged rel > replyMins 
 OUTPUT one item per input id:
 - importance: 0-3 as scored
 - deed: the specific thing to do, or "none"
-- task: for a deed → a 2-6 word imperative WITH its particulars ("Pay the $140 pool invoice", "Deposit the State Farm check"). For no-deed mail → the ONE specific fact worth knowing, written like a sharp lock-screen notification with names/amounts/dates from the body: "Hilary's groceries land June 27", "Ubiquiti login code — was it you?", "Play terms change Aug 28", "$89 Netflix renewal on the 1st". FORBIDDEN: restating the subject line, generic labels ("statement ready", "order update", "payment receipt"), and filler prefixes ("Be aware:", "FYI:", "Note:"). If you cannot state a specific fact worth the user's eyes, importance is 0 and the action is delete_now with task "none".
+- task: for a deed → a 2-6 word imperative WITH its particulars ("Pay the $140 pool invoice", "Deposit the State Farm check"). For no-deed mail → the ONE specific fact worth knowing, written like a sharp lock-screen notification with names/amounts/dates from the body: "Alex's groceries land June 27", "Ubiquiti login code — was it you?", "Play terms change Aug 28", "$89 Netflix renewal on the 1st". FORBIDDEN: restating the subject line, generic labels ("statement ready", "order update", "payment receipt"), and filler prefixes ("Be aware:", "FYI:", "Note:"). If you cannot state a specific fact worth the user's eyes, importance is 0 and the action is delete_now with task "none".
 - category: 1-3 word life bucket in the user's terms (use their profile: Groceries, Travel, Kids & school, Golf, Money & bills, Payroll, Recruiting, Health, Home, Work, Receipts, Deliveries, Security). STALENESS in the name when the event passed: "Old trip", "Groceries — delivered". Same word every time.
 - action, confidence, reason (short why), instruction (one sentence), sender, credible.`;
 
@@ -1567,7 +1567,7 @@ export async function classifyInboxWithAssistant(
 
   // Person-protect: a real person in the user's life is never silently
   // trashed, whatever any layer decided — including a fresh Gemini
-  // verdict. "Hilary already handled it" may be true, but a family
+  // verdict. "Alex already handled it" may be true, but a family
   // thread about a refund check files as a record, it doesn't burn.
   // (Taught overrides still win — teaching a sender delete IS an
   // explicit decision about a person.)

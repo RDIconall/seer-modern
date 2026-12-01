@@ -115,8 +115,8 @@ export function restoreClosureMatter(
 
 /**
  * Does a rebuilt matter match a closure? Same id, or a shared thread, or
- * fully-overlapping meaningful title words (so "Roche SOW" and "Roche
- * anti-TPO SOW" are recognized as the same closed concern).
+ * fully-overlapping meaningful title words (so "Acme SOW" and "Acme
+ * stability SOW" are recognized as the same closed concern).
  */
 export function matchesClosure(
   m: { id: string; title: string; threadIds: string[] },

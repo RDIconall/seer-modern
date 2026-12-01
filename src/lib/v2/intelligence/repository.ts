@@ -242,7 +242,7 @@ async function recordCodes(
 
 /**
  * Find an EXISTING matter a yield refers to. Deliberately never creates one: a
- * passing mention in a newsletter should attach to the Roche matter if it
+ * passing mention in a newsletter should attach to the Acme matter if it
  * exists, but must not invent a matter out of a mention.
  */
 export async function findMatterByRef(

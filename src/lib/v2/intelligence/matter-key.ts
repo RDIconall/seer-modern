@@ -13,12 +13,12 @@
 
 /**
  * Project, study, and sourcing-event codes used across this corpus:
- * RD007704, RCD_2818, BIM_2747, LMD_2801, TGRP32, EUR2875, TZC0430556,
- * 2026P-073. These are the most reliable identity signal available — when two
+ * RD000001, RCD_0001, BIM_0001, LMD_0001, TGRP01, EUR0001, TZC0000001,
+ * 2026P-001. These are the most reliable identity signal available — when two
  * conversations carry the same code they are the same work.
  */
 // Note: a trailing \b is wrong here — codes are routinely followed by an
-// underscore ("TZC0430556_MC", "RCD_2818_TMS") and `_` is a word character, so
+// underscore ("TZC0000001_MC", "RCD_0001_TMS") and `_` is a word character, so
 // \b never fires. A negative lookahead on digits is the correct terminator.
 const CODE_PATTERNS: RegExp[] = [
   /\b(?:LABSOP|RCD|TGRP|CAPA|QMP|CLP|BIM|LMD|EUR|SOP|RD|WI)[-_ ]?\d{1,7}(?!\d)/gi,
@@ -118,8 +118,8 @@ export function significantWords(text: string): Set<string> {
 
 /**
  * A readable name for a unit of work when the read didn't supply one. An email
- * subject is not a matter name — "INFORM: New post in discussion: 024146-Jul2026
- * by Raiane Sousa Gaspar" describes a notification, not a concern. Strip the
+ * subject is not a matter name — "INFORM: New post in discussion: 000001-Jul2026
+ * by Sam Rivera" describes a notification, not a concern. Strip the
  * transport noise and, where a code and counterparty exist, name it after the
  * work itself.
  */
@@ -173,7 +173,7 @@ function titleCase(s: string): string {
 /**
  * Resolve an explicitly NAMED matter reference (from a yield) to an existing
  * matter. Unlike conversation tying, the sender's counterparty is irrelevant
- * here — a 360Dx newsletter can legitimately reference a Roche matter. The
+ * here — a 360Dx newsletter can legitimately reference an Acme matter. The
  * reference is a claim about subject, so it matches on codes and on the words
  * of the name itself. It never creates a matter.
  */

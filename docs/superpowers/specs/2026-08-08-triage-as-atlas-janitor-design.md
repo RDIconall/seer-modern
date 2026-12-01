@@ -126,7 +126,7 @@ guard against the "too aggressive" failure.
   carried forward, emit
   `status: "active" | "waiting" | "looks-closed" | "dormant"` with a
   one-line `statusWhy`, judged from the new evidence ("the executed SOW
-  went back to Roche June 3 — the goal is met").
+  went back to Acme June 3 — the goal is met").
 - Lifecycle is event-driven, not timer-driven. Closure evidence includes:
   - a later message superseding or completing the work
   - the matter's goal being met
@@ -242,7 +242,7 @@ load-bearing and follow the grader out.
 - **Protected classes are never swept**: a seeded Qualio approval
   request, IRB notice, SharePoint comment, and DMV renewal all survive
   every sweep, proposed or auto.
-- **The Abbott merge test still passes** (`mergeMatters` behavior is
+- **The sample-requests merge test still passes** (`mergeMatters` behavior is
   untouched).
 
 ## Out of scope (this design)
