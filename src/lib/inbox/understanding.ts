@@ -34,7 +34,7 @@ export type Disposition = "matter" | "record" | "fyi" | "disposable";
 const BODY_CHARS = 8_000;
 
 export type SignatureAsk = {
-  /** "UC Davis Mutual CDA" — the document itself, not the subject line */
+  /** "Northwind University Mutual CDA" — the document itself, not the subject line */
   document: string;
   counterparty?: string;
   /** "Adobe Sign" | "DocuSign" | "SignNow" | "email attachment" */
@@ -69,7 +69,7 @@ export type Understanding = {
   disposition: Disposition;
   /**
    * When disposition= matter, name the underlying concern rather than the
-   * email or requested action ("Roche anti-TPO pricing", not "Send pricing").
+   * email or requested action ("Acme stability study pricing", not "Send pricing").
    * Triage uses this to offer a one-click matter when clustering misses it.
    */
   matterTitle?: string;
@@ -119,7 +119,7 @@ const recordSchema = z.object({
     .string()
     .optional()
     .describe(
-      'the document awaiting signature, named as a person would say it: "UC Davis Mutual CDA", "RDI_SOW-010 Trademarking Support"',
+      'the document awaiting signature, named as a person would say it: "Northwind University Mutual CDA", "ACME_SOW-001 Data Services"',
     ),
   signatureCounterparty: z.string().optional(),
   signaturePlatform: z
@@ -148,7 +148,7 @@ const recordSchema = z.object({
     .string()
     .optional()
     .describe(
-      'ONLY when disposition="matter": 2-7 words naming the ongoing real-world concern, not the email and not an imperative action (e.g. "Roche anti-TPO pricing", "Abbott sample requests")',
+      'ONLY when disposition="matter": 2-7 words naming the ongoing real-world concern, not the email and not an imperative action (e.g. "Acme stability study pricing", "Globex sample requests")',
     ),
   matterWhy: z
     .string()
@@ -176,8 +176,8 @@ Some emails carry a CONTEXT block — evidence the assistant already knows about
 Never repeat the context block back; use it to judge owner, importance, and disposition.
 
 Rules:
-- oneLine: what the email actually says, not a restatement of the subject. "Bilal sent the UC Davis mutual CDA for your signature via Adobe Sign" — not "Signature request".
-- ask: the specific thing wanted from the user, imperative ("Sign the UC Davis mutual CDA"), or exactly "nothing — informational" when nothing is owed.
+- oneLine: what the email actually says, not a restatement of the subject. "Jordan sent the Northwind University mutual CDA for your signature via Adobe Sign" — not "Signature request".
+- ask: the specific thing wanted from the user, imperative ("Sign the Northwind University mutual CDA"), or exactly "nothing — informational" when nothing is owed.
 - owner: "you" only when this person must personally act. "team" when a named colleague owns it. "them" when the ball is in the counterparty's court. "nobody" for pure notices.
 - awaitsSignature: true ONLY when a document is waiting for THIS USER to execute — an e-sign invitation addressed to them, or an attached agreement they must sign. A "completed"/"signed by all parties" notice is NOT awaiting signature. Someone else's signature request forwarded for information is NOT.
 - orgUnit: MUST be one entry from the payload's functions list, verbatim. Judge by what the email IS ABOUT and which direction money flows, never by the sender's domain:
@@ -192,7 +192,7 @@ Rules:
   · fyi = one glance then gone: status updates, notifications, reports, newsletters carrying a single useful fact, "we shipped it", "here's the weekly".
   · disposable = never needed their eyes: marketing, promotions, event invitations from vendors, inert policy/ToS updates, automated noise, social-network notifications (LinkedIn messages/connections), recruiting spam.
   Hard floor: an email with a real ask of the user, an awaiting signature, or an approval/regulatory/government deadline is ALWAYS a matter, whatever it looks like. Everything else earns "matter" only by being genuinely unresolved.
-- matterTitle / matterWhy: required in substance whenever disposition is matter. Name the enduring concern, not the message or task. "Roche anti-TPO pricing", not "Send Roche pricing". State what remains unresolved and who is waiting.
+- matterTitle / matterWhy: required in substance whenever disposition is matter. Name the enduring concern, not the message or task. "Acme stability study pricing", not "Send Acme pricing". State what remains unresolved and who is waiting.
 - expires: set the ISO date only when relevance genuinely dies on its own (a delivery/check-in window, an event, a code). Bills, invoices, contracts, and records never expire.
 - Never invent a fact, a date, or a document name. If the body doesn't say it, leave it out.`;
 
