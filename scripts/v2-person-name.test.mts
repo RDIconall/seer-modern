@@ -1,7 +1,7 @@
 /**
  * Gate: show people as people.
  *
- * Triage listed raw addresses — "billing@definitivehc.com" tells you nothing
+ * Triage listed raw addresses — "billing@example.com" tells you nothing
  * about who is asking. Names now come from the user's contacts, and Exchange
  * hands most corporate ones back as a directory sort key ("Yasavul, Sandra"),
  * which is not how anyone refers to a colleague.
