@@ -73,6 +73,23 @@ export async function findOutboxById(
   return result.rows[0] ? mapRow(result.rows[0]) : null;
 }
 
+/** A cleared delete whose decision no longer covers the conversation's mail. */
+export class DeleteClearanceLapsedError extends Error {
+  constructor() {
+    super("delete clearance no longer holds");
+    this.name = "DeleteClearanceLapsedError";
+  }
+}
+
+export type EnqueueOptions = {
+  /**
+   * Decision whose clearance authorizes this trash. The row is queued only if
+   * that decision is still current, still says delete, and read every message
+   * stored on the conversation — evaluated by the insert itself.
+   */
+  deleteClearance?: { decisionId: string };
+};
+
 /**
  * Apply an optimistic corpus patch and enqueue the provider command in one
  * transaction. Concurrent callers with the same idempotency key get the
@@ -82,7 +99,12 @@ export async function enqueueOptimistic(
   accountId: AccountId,
   input: EnqueueInput,
   idempotencyKey: string,
+  options: EnqueueOptions = {},
 ): Promise<OutboxItem> {
+  const clearance = options.deleteClearance;
+  if (clearance && input.type !== "trash") {
+    throw new Error("delete clearance only applies to trash");
+  }
   return inTransaction(async (client) => {
     const locked = await lockConversation(client, accountId, input.conversationId);
     if (!locked) throw new Error("conversation not found");
@@ -98,17 +120,42 @@ export async function enqueueOptimistic(
 
     const inserted = await client.query<OutboxRow>(
       `insert into seer.outbox (account_id, command, idempotency_key)
-       values ($1, $2::jsonb, $3)
+       select $1, $2::jsonb, $3
+        where $4::uuid is null
+           or exists (
+                select 1
+                  from seer.conversation_decisions d
+                 where d.id = $4::uuid
+                   and d.account_id = $1
+                   and d.conversation_id = $5::uuid
+                   and d.is_current
+                   and d.home = 'delete'
+                   and not exists (
+                         select 1
+                           from seer.messages m
+                          where m.conversation_id = d.conversation_id
+                            and m.account_id = d.account_id
+                            and not (m.provider_message_id = any(
+                                  coalesce(d.reviewed_message_ids, '{}'::text[])))
+                       )
+              )
        on conflict (account_id, idempotency_key) do nothing
        returning id, account_id, command, idempotency_key, status, attempts,
                  last_error, reconcile_needed, next_attempt_at, created_at, updated_at`,
-      [accountId, JSON.stringify(command), idempotencyKey],
+      [
+        accountId,
+        JSON.stringify(command),
+        idempotencyKey,
+        clearance?.decisionId ?? null,
+        input.conversationId,
+      ],
     );
 
     if ((inserted.rowCount ?? 0) === 0) {
       const existing = await findByIdempotencyKey(accountId, idempotencyKey, client);
-      if (!existing) throw new Error("outbox idempotency conflict without row");
-      return existing;
+      if (existing) return existing;
+      if (clearance) throw new DeleteClearanceLapsedError();
+      throw new Error("outbox idempotency conflict without row");
     }
 
     await applyOptimistic(client, accountId, command);

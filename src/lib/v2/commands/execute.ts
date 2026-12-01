@@ -4,7 +4,11 @@ import type { MailProvider } from "../providers/types";
 import { saveDecision } from "../intelligence/repository";
 import { asConversationId } from "../db/types";
 import { verifyDecisionToken } from "../view/token";
-import { enqueueOptimistic } from "@/lib/v3/outbox/repository";
+import {
+  DeleteClearanceLapsedError,
+  enqueueOptimistic,
+  type EnqueueOptions,
+} from "@/lib/v3/outbox/repository";
 import type { OutboxMutationKind } from "@/lib/v3/outbox/types";
 import {
   completeOutboundReceipt,
@@ -113,15 +117,20 @@ async function enqueueMutation(
   type: OutboxMutationKind,
   conversationId: string,
   idempotencyKey: string,
+  options?: EnqueueOptions,
 ): Promise<CommandResult> {
   try {
     const item = await enqueueOptimistic(
       ctx.accountId,
       { type, conversationId },
       idempotencyKey,
+      options,
     );
     return { ok: true, replayed: false, outboxId: item.id, optimistic: true };
   } catch (e) {
+    if (e instanceof DeleteClearanceLapsedError) {
+      return fail("new mail arrived since this was cleared — reload and try again");
+    }
     const msg = e instanceof Error ? e.message : "enqueue failed";
     if (msg === "conversation not found") return fail("conversation not found");
     throw e;
@@ -344,7 +353,9 @@ async function run(
 
       // Otherwise this is Seer acting over a pile, and it may only reach as far
       // as the safety layer cleared: the token must be authentic AND still map
-      // to the current delete decision.
+      // to the current delete decision, and that decision must have read every
+      // message on the thread. The outbox insert re-checks all of it, so mail
+      // stored after these reads still stops the trash.
       if (!command.deleteToken) return fail("delete needs clearance or a user");
       const verified = verifyDecisionToken(command.deleteToken);
       if (!verified || verified.conversationId !== command.conversationId) {
@@ -358,7 +369,9 @@ async function run(
       if (current.home !== "delete") {
         return fail("decision no longer authorizes delete");
       }
-      return enqueueMutation(ctx, "trash", command.conversationId, idempotencyKey);
+      return enqueueMutation(ctx, "trash", command.conversationId, idempotencyKey, {
+        deleteClearance: { decisionId: verified.decisionId },
+      });
     }
 
     case "archive":
