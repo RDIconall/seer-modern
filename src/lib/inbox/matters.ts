@@ -536,11 +536,11 @@ function subUnitFor(
   return counterparty(item, ownDomain);
 }
 
-/** Credentials trailing a name, not a first name: "Samoszuk, M.D." */
+/** Credentials trailing a name, not a first name: "Brennecke, M.D." */
 const NAME_SUFFIX =
   /^(md|phd|jr|sr|ii|iii|iv|mba|rn|np|pa|do|dds|dvm|esq|pmp|cpa)$/i;
 
-/** "Guttormsen, Ajda" → "Ajda Guttormsen"; "Samoszuk, M.D." → "Samoszuk" */
+/** "Halvorsen, Signe" → "Signe Halvorsen"; "Brennecke, M.D." → "Brennecke" */
 function flipName(raw: string): string {
   const name = stripEmoji(raw).trim();
   if (!name.includes(",")) return name;
@@ -559,7 +559,7 @@ function personName(item: EmailItem): string {
 
 /**
  * The row's headline. The deep read's sentence usually names the sender
- * already ("Ajda Guttormsen from Abbott requested…"), so prefixing the
+ * already ("Signe Halvorsen from Abbott requested…"), so prefixing the
  * sender there would say it twice; prefix only when it doesn't.
  */
 function headline(who: string, oneLine: string): string {

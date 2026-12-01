@@ -26,8 +26,8 @@ assert.deepEqual(parseRecipientTokens("a@b.co, c@d.co; e@f.co\ng@h.co"), [
   "e@f.co",
   "g@h.co",
 ]);
-assert.deepEqual(parseRecipientTokens("Sandra <sandra@example.com>, other@x.com"), [
-  "sandra@example.com",
+assert.deepEqual(parseRecipientTokens("Tessa <tessa@example.com>, other@x.com"), [
+  "tessa@example.com",
   "other@x.com",
 ]);
 

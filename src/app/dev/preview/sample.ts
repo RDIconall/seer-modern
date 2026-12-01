@@ -31,7 +31,7 @@ const functions = [
 const filler = (section: string, titles: string[]): MatterCard[] =>
   titles.map((title) =>
     matter(title, section, section.includes("—") ? "roche" : "internal", [
-      row(title, "Amy Staedtler", "One thread.", section, "Internal", 12),
+      row(title, "Nora Felton", "One thread.", section, "Internal", 12),
     ]),
   );
 
@@ -113,7 +113,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "RE: RMS Amendment #01 to SOW #003",
-        "Sandra Yasavul",
+        "Tessa Marlow",
         "Amendment needs countersignature before the extension starts.",
         "operations — studies",
         "Roche",
@@ -121,7 +121,7 @@ const atlas: MatterCard[] = [
       ),
       row(
         "Stability pull schedule Q3",
-        "Jodi Lorenz",
+        "Hazel Pruitt",
         "Pull points confirmed for August and September.",
         "operations — studies",
         "Roche",
@@ -137,7 +137,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "Project Update: RCD_2904 Anti-TPO",
-        "Sandra Yasavul",
+        "Tessa Marlow",
         "CRF and database due before 14 August.",
         "operations — studies",
         "Roche",
@@ -177,7 +177,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "Phase 2 pricing schedule",
-        "Akhila Kode",
+        "Meera Iyengar",
         "Pricing schedule returned with two open line items.",
         "sales — contracting",
         "Roche",
@@ -201,7 +201,7 @@ const atlas: MatterCard[] = [
     ],
   ),
   matter(
-    "Advarra IRB ICF review — RCD_2850 Ju Dong Yang study",
+    "Advarra IRB ICF review — RCD_2850 Tomas Lund study",
     "quality",
     "advarra",
     [
@@ -223,7 +223,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "Intro — monitoring capacity",
-        "Phillip Haarhoff",
+        "Dennis Vollmer",
         "Wants a call about monitoring capacity for a phase 1 study.",
         "sales — leads",
         "Bizdevlabs",
@@ -232,13 +232,13 @@ const atlas: MatterCard[] = [
     ],
   ),
   matter(
-    "Lucianne Hill EA recruiting process",
+    "Rosalind Shaw EA recruiting process",
     "recruiting",
     "internal",
     [
       row(
         "EA candidate shortlist",
-        "Amy Staedtler",
+        "Nora Felton",
         "Three candidates ready for your first-round calls.",
         "recruiting",
         "Internal",
@@ -253,7 +253,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "Dashboard redesign scope",
-        "Rob Ribelin",
+        "Theo Marchetti",
         "Scope agreed; estimate to follow this week.",
         "systems (it)",
         "Internal",
@@ -268,7 +268,7 @@ const atlas: MatterCard[] = [
     [
       row(
         "Embedded awards quote",
-        "Renae Pacha",
+        "Colette Avery",
         "Quote returned for the awards placement.",
         "marketing",
         "Scorrmarketing",
@@ -322,10 +322,10 @@ atlas.push(
     "Definitive Healthcare H2 integration rollout",
   ]),
   ...filler("recruiting", [
-    "Clinical Data Manager candidate Sravya Buddha",
+    "Clinical Data Manager candidate Anjali Varma",
     "Senior controller candidate evaluation",
-    "Project Controller candidate Habib Masso referral",
-    "Sadanand Palekar recruiting referral",
+    "Project Controller candidate Karim Haddad referral",
+    "Vikram Desai recruiting referral",
   ]),
   ...filler("quality", [
     "Quality Management System SOPs, CAPAs, and CAP inspection updates",
@@ -335,7 +335,7 @@ atlas.push(
   ...filler("hr", ["CSUN biology student partnership and recruiting outreach"]),
   ...filler("finance (ar/ap)", [
     "RDI unpaid bills approval and financial updates",
-    "GJ King 2025 K-1 distribution",
+    "RT Hale 2025 K-1 distribution",
   ]),
 );
 
@@ -382,7 +382,7 @@ const safeToDelete: DeleteRow[] = [
   ),
   deletable(
     row(
-      "ej@rditrials.com accepted your group invite",
+      "new.hire@rditrials.com accepted your group invite",
       "Dashlane",
       "System notification confirming a completed action.",
       "systems (it)",
@@ -395,7 +395,7 @@ const safeToDelete: DeleteRow[] = [
 const undecided: ConversationRow[] = [
   row(
     "Missed you — ADLM",
-    "Zeke Misner",
+    "Gus Delaney",
     "Networking follow-up from a vendor; no active matter.",
     "sales — leads",
     "Medixteam",
@@ -403,7 +403,7 @@ const undecided: ConversationRow[] = [
   ),
   row(
     "Resume of a friend's niece",
-    "Sadanand Palekar",
+    "Vikram Desai",
     "Personal referral for a candidate.",
     "recruiting",
     "Other",
@@ -411,7 +411,7 @@ const undecided: ConversationRow[] = [
   ),
   row(
     "Notice of Cepheid Information Security Terms",
-    "Amy Staedtler",
+    "Nora Felton",
     "Needs a decision on who leads the response.",
     "quality",
     "Internal",
@@ -430,7 +430,7 @@ const records: ConversationRow[] = [
   ),
   row(
     "Executed NDA — Sekisui",
-    "Robert Acorn",
+    "Martin Holloway",
     "Countersigned NDA returned.",
     "sales — contracting",
     "Sekisuidiagnostics",

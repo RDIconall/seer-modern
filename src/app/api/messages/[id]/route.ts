@@ -156,7 +156,7 @@ export async function GET(
       // Single-message path: cache/label/rules only. Gemini runs on batch
       // inbox loads — never one email at a time (that burns quota fast).
       // threadLast MUST match the list path: the reader saying "awaiting
-      // their reply" while triage says "Reply to Rebecca" was the two
+      // their reply" while triage says "Reply to Tessa" was the two
       // views grading with different context.
       {
         personal,

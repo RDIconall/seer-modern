@@ -1,7 +1,7 @@
 /**
  * Threads, not messages — the same conversation shows as ONE row, the
  * way Gmail renders it: strictly one row per thread id, labeled with a
- * Gmail-style participant summary ("Rebecca, You · 3"). An earlier
+ * Gmail-style participant summary ("Tessa, You · 3"). An earlier
  * version forked rows when the recipient group changed mid-thread —
  * real threads vary their cc lists constantly, so that fragmented one
  * conversation into several confusing rows.
@@ -52,8 +52,8 @@ export function collapseThreads<T extends ThreadItem>(
       if (seen.has(k)) continue;
       seen.add(k);
       const raw = m.fromName || m.fromEmail;
-      // "Bates, Rebecca J" is Last-comma-First — the display name is
-      // the token AFTER the comma ("Rebecca"), like Gmail shows it.
+      // "Marlow, Tessa J" is Last-comma-First — the display name is
+      // the token AFTER the comma ("Tessa"), like Gmail shows it.
       const source = raw.includes(",")
         ? (raw.split(",")[1]?.trim() ?? raw)
         : raw;

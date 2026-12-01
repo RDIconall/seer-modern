@@ -28,7 +28,7 @@ try {
     `insert into seer.messages
        (account_id, conversation_id, provider_message_id, from_email, to_emails,
         sent_at, snippet, body_text, is_unread, is_outgoing)
-     values ($1, $2, 'message-picker', 'sandra@roche.com',
+     values ($1, $2, 'message-picker', 'tessa@roche.com',
              array['matter-picker@example.com'], now(),
              'Amendment for RD007704', 'Please countersign the RD007704 amendment',
              true, false)`,
