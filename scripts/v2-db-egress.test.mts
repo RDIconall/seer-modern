@@ -1,6 +1,6 @@
 /**
  * Gate: intelligence reads must not pull toasted body_html when body_text
- * exists, context packets must be reused within a tick, and the UI reader
+ * exists, each context packet is one query per table and never stale, and the UI reader
  * still gets HTML for display.
  */
 import assert from "node:assert/strict";
@@ -15,10 +15,7 @@ import {
   loadStoredConversations,
   MESSAGES_FOR_READ_SQL,
 } from "../src/lib/v2/intelligence/load-conversation.ts";
-import {
-  clearContextInputCache,
-  loadContextInput,
-} from "../src/lib/v2/intelligence/context-loader.ts";
+import { loadContextInput } from "../src/lib/v2/intelligence/context-loader.ts";
 import { getCorpusConversation } from "../src/lib/v3/reader/repository.ts";
 import { readableBody } from "../src/lib/v2/intelligence/html-text.ts";
 import type { AccountId } from "../src/lib/v2/db/types.ts";
@@ -160,17 +157,25 @@ try {
      values ($1, 'vip@example.com', 'inner', true)`,
     [accountId],
   );
-  clearContextInputCache();
   const peopleSpy = captureSql(dbh.pool);
   const first = await loadContextInput(accountId, "egress@example.com");
+  await dbh.pool.query(
+    `insert into seer.people (account_id, email, tier, vip)
+     values ($1, 'pinned@example.com', 'known', true)`,
+    [accountId],
+  );
   const second = await loadContextInput(accountId, "egress@example.com");
   peopleSpy.restore();
   const peopleQueries = peopleSpy.sqls.filter((s) =>
     /select email, tier, vip from seer\.people/i.test(s),
   );
-  assert.equal(peopleQueries.length, 1, "people table must be cached within the TTL");
-  assert.equal(first.people[0]?.email, "vip@example.com");
-  assert.equal(second.people[0]?.email, "vip@example.com");
+  assert.equal(peopleQueries.length, 2, "each context load reads people exactly once");
+  assert.deepEqual(first.people.map((p) => p.email), ["vip@example.com"]);
+  assert.deepEqual(
+    second.people.map((p) => p.email).sort(),
+    ["pinned@example.com", "vip@example.com"],
+    "a pin written after one load must reach the next load",
+  );
 
   const poolUsed = db();
   assert.equal(poolUsed, dbh.pool);

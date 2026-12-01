@@ -8,7 +8,7 @@ import { readConversation, type ReaderModel } from "./reader";
 /**
  * Read a bounded batch of not-yet-read conversations for one account. This is
  * the orchestration the read cron and the shadow runner share: pull the queue,
- * load context once, and run one chief-of-staff read per conversation. There is
+ * load current context, and run one chief-of-staff read per conversation. There is
  * no snippet path and no classifier — just the single read.
  */
 
@@ -38,8 +38,6 @@ export async function readBatch(
   const deadline = options.deadlineMs ?? Number.MAX_SAFE_INTEGER;
 
   const ids = await conversationsNeedingRead(accountId, limit);
-  // Context is loaded once per batch (it changes slowly relative to a batch).
-  const context = await loadContextInput(accountId, ownEmail);
 
   let cursor = 0;
   let decided = 0;
@@ -53,6 +51,9 @@ export async function readBatch(
       const conversationId = ids[index];
       const conversation = await loadConversation(conversationId);
       if (!conversation) continue;
+      // Per conversation, not per batch: a batch can run for minutes, and a
+      // pin, placement, or matter written meanwhile must reach the next read.
+      const context = await loadContextInput(accountId, ownEmail);
       attempted++;
       try {
         await readConversation({
