@@ -521,7 +521,7 @@ git commit -m "Create one safe conversation decision"
 Include:
 
 - Salesforce "ACTION REQUIRED" cannot produce `ask: informational`
-- a Roche mention in a newsletter yields a Roche matter connection before
+- an Acme mention in a newsletter yields an Acme matter connection before
   the newsletter can become deletable
 - an HBR article matching explicit leadership interests yields
   `worth_reading`

@@ -62,7 +62,7 @@ async function bestObject(
   return ranked[0]?.name;
 }
 
-/** Codes look like RCD_2818 / RD007704 — find the field that holds them. */
+/** Codes look like RCD_0001 / RD000001 — find the field that holds them. */
 const CODE_FIELD = [
   /study.*(code|number|id)/i,
   /(code|number)$/i,

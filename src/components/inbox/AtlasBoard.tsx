@@ -236,7 +236,7 @@ function AtlasTopBar({
   );
 }
 
-/** Root function for an orgUnit like "operations — studies — RCD_2818" */
+/** Root function for an orgUnit like "operations — studies — RCD_0001" */
 function orgRoot(orgUnit: string, functions: string[]): string {
   const lower = orgUnit.toLowerCase();
   let best = "";

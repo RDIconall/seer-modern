@@ -18,7 +18,7 @@ export type LedgerEntry = {
   id: string;
   at: string;
   kind: LedgerKind;
-  /** Human line: "Closed 'Roche anti-TPO SOW' — executed, PO issued" */
+  /** Human line: "Closed 'Acme stability SOW' — executed, PO issued" */
   summary: string;
   /** The reason bucket (drives reason-level autonomy learning) */
   reason?: string;

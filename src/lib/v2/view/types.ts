@@ -53,11 +53,11 @@ export type MatterCard = {
   title: string;
   shortTitle: string;
   status: string;
-  /** The counterparty this work is with ("roche", "internal"). */
+  /** The counterparty this work is with ("acme", "internal"). */
   orgUnit: string | null;
   /**
    * The whiteboard section this is filed under — the part of the business, not
-   * the counterparty. Two Roche matters can be "software" and "sales — leads".
+   * the counterparty. Two Acme matters can be "software" and "sales — leads".
    */
   section: string;
   summary: string;

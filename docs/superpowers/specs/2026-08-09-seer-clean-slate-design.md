@@ -41,7 +41,7 @@ Seer reads every complete conversation for two separate outputs:
    - nothing worth retaining
 
 This distinction is essential. A newsletter can be deleted after Seer lifts
-out a Roche development and attaches it to the Roche matter. Seer keeps the
+out an Acme development and attaches it to the Acme matter. Seer keeps the
 meaning and deletes the husk.
 
 Seer does not surface generic "interesting" content. A surfaced insight must

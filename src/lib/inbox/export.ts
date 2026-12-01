@@ -25,7 +25,7 @@ type Row = {
   messageId: string;
 };
 
-/** "Anna Roche — pricing" → "Anna Roche". A filed line leads with the sender. */
+/** "Sam Rivera — pricing" → "Sam Rivera". A filed line leads with the sender. */
 function nameFromLine(line: string): string {
   const dash = line.indexOf(" — ");
   return (dash > -1 ? line.slice(0, dash) : "").trim();

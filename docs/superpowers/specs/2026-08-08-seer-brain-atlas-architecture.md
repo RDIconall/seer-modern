@@ -144,8 +144,8 @@ date, and optional expiry. Examples:
 - Sandy → board member of the user's company (explicit, durable)
 - Sandy → attended Board Meeting on Aug 6 (calendar, historical fact)
 - Board Meeting → FY2027 operating plan matter (inferred, 0.91)
-- Roche opportunity → stage Negotiation, $480k (Salesforce, authoritative)
-- RDI_SOW-010.docx → Roche anti-TPO matter (filename/code match, 0.99)
+- Acme opportunity → stage Negotiation, $100k (Salesforce, authoritative)
+- ACME_SOW-001.docx → Acme stability study matter (filename/code match, 0.99)
 
 Relationship labels are facts when explicitly set or sourced from an
 authoritative system; otherwise they remain visible inferences.

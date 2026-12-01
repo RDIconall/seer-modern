@@ -133,7 +133,7 @@ export function compileContext(
   }
 
   // Existing-matter continuity used to mean "one shared word". That made
-  // every Roche email continue the first Roche matter and then bypass matter
+  // every Acme email continue the first Acme matter and then bypass matter
   // promotion safety as known work. Use the conservative resolver instead:
   // shared study/event code is proof; otherwise counterparty AND meaningful
   // request words must overlap.
