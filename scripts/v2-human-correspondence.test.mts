@@ -1,10 +1,9 @@
 /**
  * Gate: a letter a person wrote to you by name is never swept.
  *
- * The case this exists for is real. A referral from a family friend — "Hi
- * Conall, this is Rachel's Dad" — was classified safe to delete, because the
- * sender was not yet a saved contact and the note asked a favour rather than
- * raising an obligation. Every veto the safety layer had was about the state of
+ * The case this exists for is real. A personal referral that greeted the user
+ * by name was classified safe to delete, because the sender was not yet a saved
+ * contact and the note asked a favour rather than raising an obligation. Every veto the safety layer had was about the state of
  * the work; none was about the kind of mail.
  */
 import assert from "node:assert/strict";
@@ -37,7 +36,7 @@ function message(over: Partial<Message>): Message {
 
 const conversation = (messages: Message[]): Conversation => ({
   providerConversationId: "c1",
-  subject: "Resume of a friend's niece",
+  subject: "Resume of a candidate",
   messages,
   lastMessageAt: "2026-08-07T10:57:00.000Z",
 });
@@ -55,7 +54,7 @@ assert.ok(!ownNames(conversation([message({})]), "c@rditrials.com").includes("c"
 
 // --- the greeting ------------------------------------------------------------
 
-assert.ok(personalGreeting("Hi Conall, this is Rachel's Dad.", ["conall"]));
+assert.ok(personalGreeting("Hi Conall, this is an old friend.", ["conall"]));
 assert.ok(personalGreeting("Dear Conall,\n\nPlease find attached.", ["conall"]));
 assert.ok(personalGreeting("Good morning Conall —", ["conall"]));
 assert.ok(personalGreeting("Hello Mr Arora,", ["conall", "arora"]));
@@ -78,7 +77,7 @@ assert.equal(personalGreeting(`${"filler ".repeat(120)}Dear Conall,`, ["conall"]
 // same line. The salutation must still be found underneath it.
 assert.ok(
   personalGreeting(
-    "You don't often get email from spalekar@gmail.com. Learn why this is important Hi Conall, this is Rachel's Dad.",
+    "You don't often get email from friend@example.com. Learn why this is important Hi Conall, this is an old friend.",
     ["conall"],
   ),
   "the external-sender banner must not hide the greeting",
@@ -104,7 +103,7 @@ for (const address of [
 
 // Real people whose address reads like a role keep their protection.
 for (const address of [
-  "spalekar@gmail.com",
+  "friend@example.com",
   "support@acme.com",
   "info@lab.org",
   "hello@startup.com",
@@ -129,15 +128,15 @@ assert.ok(
 
 // --- the whole rule ----------------------------------------------------------
 
-// The referral that started this.
+// A personal referral, the kind of letter that started this.
 assert.ok(
   isHumanCorrespondence(
     conversation([
       message({
-        from: { email: "spalekar@gmail.com", name: "Sadanand Palekar" },
+        from: { email: "referrer@example.com", name: "A Referrer" },
         bodyText:
-          "Hi Conall, this is Rachel's Dad. Samir was telling me how well you and " +
-          "your company are doing. I am writing to forward a resume of my friend's niece.",
+          "Hi Conall, this is an old friend. A mutual friend was telling me how well you " +
+          "and your company are doing. I am writing to forward a resume of a candidate.",
       }),
     ]),
     OWN,

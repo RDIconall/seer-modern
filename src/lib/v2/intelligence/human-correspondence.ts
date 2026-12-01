@@ -5,9 +5,9 @@ import { readableBody } from "./html-text";
  * Human correspondence — the mail a person sat down and wrote to you.
  *
  * The worst thing this system can do is bin a letter from someone who knows
- * you. A referral from a family friend, opening "Hi Conall, this is Rachel's
- * Dad", reached "Safe to delete" because nothing in the existing safety layer
- * had an opinion about it: the sender was not yet a saved contact, so
+ * you. A personal referral that greeted the user by name reached "Safe to
+ * delete" because nothing in the existing safety layer had an opinion about
+ * it: the sender was not yet a saved contact, so
  * `known_sender` did not fire; the note asked a favour rather than raising an
  * obligation, so `open_ask` and `pending_obligation` did not fire either. Every
  * veto was about the *state of the work*, and none about the *kind of mail*.
