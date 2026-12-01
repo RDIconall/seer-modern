@@ -24,7 +24,7 @@ function message(over: Partial<Message>): Message {
     from: { email: "someone@example.com", name: "Someone" },
     to: [{ email: OWN, name: "Conall Arora" }],
     cc: [],
-    sentAt: "2026-08-07T10:57:00.000Z",
+    sentAt: "2026-08-07T09:00:00.000Z",
     snippet: "",
     bodyHtml: null,
     bodyText: "",
@@ -39,7 +39,7 @@ const conversation = (messages: Message[]): Conversation => ({
   providerConversationId: "c1",
   subject: "Resume of a friend's niece",
   messages,
-  lastMessageAt: "2026-08-07T10:57:00.000Z",
+  lastMessageAt: "2026-08-07T09:00:00.000Z",
 });
 
 // --- the names a user answers to --------------------------------------------
@@ -78,7 +78,7 @@ assert.equal(personalGreeting(`${"filler ".repeat(120)}Dear Conall,`, ["conall"]
 // same line. The salutation must still be found underneath it.
 assert.ok(
   personalGreeting(
-    "You don't often get email from spalekar@gmail.com. Learn why this is important Hi Conall, this is Rachel's Dad.",
+    "You don't often get email from sam.sender@example.com. Learn why this is important Hi Conall, this is Rachel's Dad.",
     ["conall"],
   ),
   "the external-sender banner must not hide the greeting",
@@ -104,7 +104,7 @@ for (const address of [
 
 // Real people whose address reads like a role keep their protection.
 for (const address of [
-  "spalekar@gmail.com",
+  "sam.sender@example.com",
   "support@acme.com",
   "info@lab.org",
   "hello@startup.com",
@@ -134,7 +134,7 @@ assert.ok(
   isHumanCorrespondence(
     conversation([
       message({
-        from: { email: "spalekar@gmail.com", name: "Sadanand Palekar" },
+        from: { email: "sam.sender@example.com", name: "Sam Sender" },
         bodyText:
           "Hi Conall, this is Rachel's Dad. Samir was telling me how well you and " +
           "your company are doing. I am writing to forward a resume of my friend's niece.",
