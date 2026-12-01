@@ -1,10 +1,10 @@
 /**
  * How a person's name is shown.
  *
- * Exchange hands back most corporate contacts as "Yasavul, Sandra", which is a
+ * Exchange hands back most corporate contacts as "Whitfield, Dana", which is a
  * directory sort key rather than a name. Reading a board full of them is work.
- * Flip those, but only when the tail really is a given name — "Michael
- * Samoszuk, M.D." and "Smith, Jr." must be left exactly as they are.
+ * Flip those, but only when the tail really is a given name — "Alex
+ * Rivera, M.D." and "Smith, Jr." must be left exactly as they are.
  */
 
 /** Tails that are credentials or generational suffixes, never given names. */
@@ -22,7 +22,7 @@ export function personName(raw: string | null | undefined): string {
   const first = parts[1].trim();
   if (!last || !first) return name;
 
-  // "Samoszuk, M.D." — a credential, not a first name.
+  // "Rivera, M.D." — a credential, not a first name.
   if (first.split(/\s+/).every((word) => SUFFIX.test(word))) return name;
 
   // An address or anything with @ is not a name to rearrange.
