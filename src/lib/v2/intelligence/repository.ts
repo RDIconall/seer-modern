@@ -41,6 +41,12 @@ export type SaveDecisionInput = {
   evidence: Evidence[];
   modelVersion?: string;
   contextVersion?: string;
+  /**
+   * Provider ids of the messages this decision was made over. A read passes
+   * what it loaded, so mail stored while the model ran is not counted as
+   * reviewed. Omitted, it is every message stored when the decision is saved.
+   */
+  reviewedMessageIds?: string[];
 };
 
 export async function saveDecision(
@@ -84,13 +90,24 @@ export async function saveDecision(
       [input.accountId, input.conversationId],
     );
 
+    const reviewed =
+      input.reviewedMessageIds ??
+      (
+        await client.query<{ provider_message_id: string }>(
+          `select provider_message_id
+             from seer.messages
+            where conversation_id = $1 and account_id = $2`,
+          [input.conversationId, input.accountId],
+        )
+      ).rows.map((row) => row.provider_message_id);
+
     const decided = new Date().toISOString();
     const decisionRow = await client.query<{ id: string }>(
       `insert into seer.conversation_decisions
          (account_id, conversation_id, home, proposed_home, summary, rationale,
           owner, ask, matter_id, veto_reasons, priority, due_date, model_version,
-          context_version, is_current, decided_at)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true,$15)
+          context_version, is_current, decided_at, reviewed_message_ids)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true,$15,$16)
          returning id`,
       [
         input.accountId,
@@ -108,6 +125,7 @@ export async function saveDecision(
         input.modelVersion ?? MODEL_VERSION,
         input.contextVersion ?? CONTEXT_VERSION,
         decided,
+        [...new Set(reviewed)],
       ],
     );
     const decisionId = decisionRow.rows[0].id;

@@ -255,5 +255,6 @@ export async function readConversation(
       : compiled.refs.map((ref) => ({ ref, provenance: "inference" as const })),
     modelVersion: MODEL_VERSION,
     contextVersion: CONTEXT_VERSION,
+    reviewedMessageIds: input.conversation.messages.map((m) => m.providerMessageId),
   });
 }
