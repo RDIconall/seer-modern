@@ -1,6 +1,7 @@
 import type { Address, Conversation, Message } from "@/lib/v2/providers/types";
 import { htmlToText, readableBody } from "@/lib/v2/intelligence/html-text";
 import { readableHtml } from "@/lib/v3/reader/email-html";
+import { addressDomain } from "@/lib/mail/address";
 
 /**
  * The shape of a conversation, which is not the list of messages it is stored
@@ -119,9 +120,6 @@ export function freshBody(message: Message): StrippedBody {
   };
 }
 
-const domainOf = (email: string | null | undefined) =>
-  (email ?? "").split("@")[1]?.toLowerCase().trim() ?? "";
-
 /**
  * A message is internal when nobody outside the user's own company is on it.
  * That is the forward to a colleague and every reply it drew — the branch.
@@ -132,7 +130,7 @@ export function isInternal(message: Message, ownDomain: string): boolean {
   const recipients = [...message.to, ...message.cc];
   if (recipients.length === 0) return false;
   const everyone = [message.from, ...recipients];
-  return everyone.every((address) => domainOf(address.email) === own);
+  return everyone.every((address) => addressDomain(address.email) === own);
 }
 
 export const displayName = (address: Address): string =>
@@ -302,11 +300,11 @@ export function participants(
       if (!email) continue;
       lastSeen.set(email, index);
       if (seen.has(email)) continue;
-      const domain = domainOf(email);
+      const domain = addressDomain(email);
       seen.set(email, {
         name: email === own ? "You" : displayName(address),
         email,
-        org: domain === ownDom ? "internal" : domain.split(".")[0] ?? "",
+        org: domain && domain === ownDom ? "internal" : domain.split(".")[0] ?? "",
         isYou: email === own,
         droppedOff: false,
       });

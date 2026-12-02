@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TriageAction } from "@/lib/inbox/classify";
+import { addressDomain } from "@/lib/mail/address";
 import type {
   Guide,
   MailAction,
@@ -1027,7 +1028,7 @@ export function useMailbox(initialTab: ViewTab = "inbox") {
         if (apply === "trash" || apply === "archive") {
           await runAction(messageId, apply, fromEmail, threadId);
           setToast(
-            `Taught — "${fromEmail.split("@")[1] ?? fromEmail}" is always ${apply === "trash" ? "deleted" : "archived"} now`,
+            `Taught — "${addressDomain(fromEmail) || fromEmail}" is always ${apply === "trash" ? "deleted" : "archived"} now`,
           );
           return;
         }

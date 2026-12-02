@@ -1,4 +1,5 @@
 import { accountKey, kvGet, kvSet } from "@/lib/store/kv";
+import { addressDomain } from "@/lib/mail/address";
 
 /**
  * THE MERCHANT GRAPH — who charges the user, how much, how often.
@@ -38,7 +39,7 @@ export function extractAmount(text: string): number | null {
 }
 
 export function merchantKey(fromEmail: string): string {
-  const domain = fromEmail.split("@")[1]?.toLowerCase() ?? "";
+  const domain = addressDomain(fromEmail);
   // Collapse mail subdomains: email.chase.com → chase.com
   const parts = domain.split(".");
   return parts.length > 2 ? parts.slice(-2).join(".") : domain;

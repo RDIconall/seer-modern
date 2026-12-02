@@ -7,6 +7,7 @@ import { UNFILED } from "../intelligence/functions";
 import { personName } from "./person-name";
 import { signDecisionToken } from "./token";
 import { loadMatterOrder } from "@/lib/store/matter-order";
+import { addressDomain } from "@/lib/mail/address";
 import { applyMatterOrder } from "./matter-order";
 import type {
   AtlasSection,
@@ -191,7 +192,7 @@ export async function buildInboxView(
     loadMatterOrder(String(accountId)),
   ]);
 
-  const ownDomain = (account.rows[0]?.email.split("@")[1] ?? "").toLowerCase();
+  const ownDomain = addressDomain(account.rows[0]?.email);
 
   const toRow = (r: DecisionRow): ConversationRow => ({
     conversationId: r.conversation_id,

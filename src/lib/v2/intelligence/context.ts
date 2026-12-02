@@ -1,3 +1,4 @@
+import { addressDomain } from "@/lib/mail/address";
 import type { Conversation } from "../providers/types";
 import {
   counterpartyOf,
@@ -95,9 +96,9 @@ export function compileContext(
   }
 
   const senderEmail = conversation.messages[0]?.from.email?.toLowerCase() ?? "";
-  const senderDomain = senderEmail.split("@")[1] ?? "";
+  const senderDomain = addressDomain(senderEmail);
   const senderIsInternal =
-    Boolean(input.ownDomain) && senderDomain === input.ownDomain.toLowerCase();
+    Boolean(senderDomain) && senderDomain === input.ownDomain.toLowerCase();
 
   const person = input.people.find((p) => p.email.toLowerCase() === senderEmail);
   const senderIsKnown = Boolean(

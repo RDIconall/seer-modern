@@ -1,3 +1,4 @@
+import { addressDomain } from "@/lib/mail/address";
 import { db } from "../db/pool";
 import type { AccountId } from "../db/types";
 import type { ContextInput } from "./context";
@@ -144,7 +145,7 @@ export async function loadContextInput(
   ]);
 
   const value: ContextInput = {
-    ownDomain: ownEmail.split("@")[1] ?? "",
+    ownDomain: addressDomain(ownEmail),
     ownEmail,
     people: people.rows.map((p) => ({ email: p.email, tier: p.tier, vip: p.vip })),
     matters: matters.rows.map((m) => ({
