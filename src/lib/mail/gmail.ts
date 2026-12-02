@@ -13,10 +13,15 @@ export type {
   SendMailInput,
 } from "@/lib/mail/types";
 
+// The address is the bracketed part, or the whole value when there is none.
+// An address-shaped word in the display name is never the sender.
 function parseAddress(raw: string): { name: string; email: string } {
-  const m = raw.match(/^(?:"?([^"]*)"?\s)?<?([^>]+@[^>]+)>?$/);
-  if (m) return { name: (m[1] ?? m[2]).trim(), email: m[2].trim() };
-  return { name: raw, email: raw };
+  const value = raw.trim();
+  const m = value.match(/^(.*)<([^<>]*)>$/);
+  if (!m) return { name: value, email: value };
+  const email = m[2].trim();
+  const name = m[1].trim().replace(/^"(.*)"$/, "$1").trim();
+  return { name: name || email, email };
 }
 
 function decodeBase64Url(data: string): string {

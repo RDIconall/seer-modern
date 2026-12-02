@@ -73,10 +73,38 @@ function header(headers: GmailHeader[] | undefined, name: string): string {
   return headers?.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value ?? "";
 }
 
+// A comma inside a quoted display name or an angle-bracket address does not
+// separate mailboxes; splitting there turns part of a name into a sender.
+function splitAddressList(raw: string): string[] {
+  const chunks: string[] = [];
+  let current = "";
+  let quoted = false;
+  let bracketed = false;
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (quoted) {
+      current += ch;
+      if (ch === "\\" && i + 1 < raw.length) current += raw[++i];
+      else if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') quoted = true;
+    else if (ch === "<") bracketed = true;
+    else if (ch === ">") bracketed = false;
+    else if (ch === "," && !bracketed) {
+      chunks.push(current);
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  chunks.push(current);
+  return chunks;
+}
+
 function parseAddresses(raw: string): Address[] {
   if (!raw) return [];
-  return raw
-    .split(",")
+  return splitAddressList(raw)
     .map((chunk) => chunk.trim())
     .filter(Boolean)
     .map((chunk) => {
