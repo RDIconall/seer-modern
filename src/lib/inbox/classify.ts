@@ -179,6 +179,25 @@ const PAID_MARKER =
   /\b(paid|payment (received|confirmed|successful|processed)|thank you for your payment|this is a receipt|no (payment|action) (is )?(due|needed|required))\b/i;
 
 /**
+ * The subset of BILL_DUE that explicitly demands money ("amount due",
+ * "please pay"), as opposed to wording that only says an invoice exists.
+ * A settled phrase elsewhere in the text never cancels one of these —
+ * anyone can append "Paid." to a real bill. Negated ("no payment due")
+ * and zero-balance ("amount due: $0.00") forms are not demands.
+ */
+const AMOUNT_DUE =
+  /(?<!\bno )\b((amount|balance|total( amount)?) due(?!:?\s*\$?\s*0+(?:[.,]0+)?(?!\d|[.,]\d))|payment (is )?due|due (by|on) [a-z0-9]|due:? \d{1,2}[/-]\d{1,2}|pay by [a-z0-9]|minimum payment|invoice (is )?due|please pay|view (and|&) pay|remit(tance)? by)\b/i;
+
+/**
+ * Hand-pay bill: bill wording, no autopay, and either no settled phrase
+ * or an explicit amount-due demand that a settled phrase cannot cancel.
+ */
+function billNeedsHandPay(hay: string): boolean {
+  if (!BILL_DUE.test(hay) || AUTOPAY_BLOB.test(hay)) return false;
+  return !PAID_MARKER.test(hay) || AMOUNT_DUE.test(hay);
+}
+
+/**
  * A CONFIRMED appointment/service visit — someone is coming, or the
  * user must show up. Confirmation phrasing only ("has been scheduled",
  * "arriving between"), never marketing invitations ("schedule your
@@ -214,7 +233,7 @@ export function needsYouEscape(subject: string, snippet: string): boolean {
     TRANSACTIONAL_URGENT.test(hay) ||
     REFUND_CHECK.test(hay) ||
     APPOINTMENT_HOLD.test(hay) ||
-    (BILL_DUE.test(hay) && !AUTOPAY_BLOB.test(hay) && !PAID_MARKER.test(hay))
+    billNeedsHandPay(hay)
   );
 }
 
@@ -448,11 +467,7 @@ function classifyCore(
   }
 
   // A bill with an amount due and NO autopay is a task, not a record.
-  if (
-    (BILL_DUE.test(blob) || BILL_DUE.test(input.subject)) &&
-    !AUTOPAY_BLOB.test(blob) &&
-    !PAID_MARKER.test(blob)
-  ) {
+  if (billNeedsHandPay(blob)) {
     return hit(
       "act_today",
       "HIGH",
