@@ -88,7 +88,7 @@ check("the fullest account leads, and urgency is the loudest", () => {
     {
       m: {
         ...matter("rich", "Abbott request 2026P-073 whole blood", 3),
-        people: [{ name: "Ajda Guttormsen", relationship: "client — new" }],
+        people: [{ name: "Kari Nilsen", relationship: "client — new" }],
       },
       threads: ["t1", "t2", "t3"],
     },

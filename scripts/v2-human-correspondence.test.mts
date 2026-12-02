@@ -2,7 +2,7 @@
  * Gate: a letter a person wrote to you by name is never swept.
  *
  * The case this exists for is real. A referral from a family friend — "Hi
- * Conall, this is Rachel's Dad" — was classified safe to delete, because the
+ * Conall, this is Jamie's Dad" — was classified safe to delete, because the
  * sender was not yet a saved contact and the note asked a favour rather than
  * raising an obligation. Every veto the safety layer had was about the state of
  * the work; none was about the kind of mail.
@@ -55,7 +55,7 @@ assert.ok(!ownNames(conversation([message({})]), "c@rditrials.com").includes("c"
 
 // --- the greeting ------------------------------------------------------------
 
-assert.ok(personalGreeting("Hi Conall, this is Rachel's Dad.", ["conall"]));
+assert.ok(personalGreeting("Hi Conall, this is Jamie's Dad.", ["conall"]));
 assert.ok(personalGreeting("Dear Conall,\n\nPlease find attached.", ["conall"]));
 assert.ok(personalGreeting("Good morning Conall —", ["conall"]));
 assert.ok(personalGreeting("Hello Mr Arora,", ["conall", "arora"]));
@@ -78,7 +78,7 @@ assert.equal(personalGreeting(`${"filler ".repeat(120)}Dear Conall,`, ["conall"]
 // same line. The salutation must still be found underneath it.
 assert.ok(
   personalGreeting(
-    "You don't often get email from spalekar@gmail.com. Learn why this is important Hi Conall, this is Rachel's Dad.",
+    "You don't often get email from family.friend@example.com. Learn why this is important Hi Conall, this is Jamie's Dad.",
     ["conall"],
   ),
   "the external-sender banner must not hide the greeting",
@@ -104,7 +104,7 @@ for (const address of [
 
 // Real people whose address reads like a role keep their protection.
 for (const address of [
-  "spalekar@gmail.com",
+  "family.friend@example.com",
   "support@acme.com",
   "info@lab.org",
   "hello@startup.com",
@@ -134,10 +134,10 @@ assert.ok(
   isHumanCorrespondence(
     conversation([
       message({
-        from: { email: "spalekar@gmail.com", name: "Sadanand Palekar" },
+        from: { email: "family.friend@example.com", name: "Morgan Ellis" },
         bodyText:
-          "Hi Conall, this is Rachel's Dad. Samir was telling me how well you and " +
-          "your company are doing. I am writing to forward a resume of my friend's niece.",
+          "Hi Conall, this is Jamie's Dad. Alex was telling me how well you and " +
+          "your company are doing. I am writing to pass along a resume for a candidate.",
       }),
     ]),
     OWN,

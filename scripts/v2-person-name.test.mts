@@ -3,7 +3,7 @@
  *
  * Triage listed raw addresses — "billing@definitivehc.com" tells you nothing
  * about who is asking. Names now come from the user's contacts, and Exchange
- * hands most corporate ones back as a directory sort key ("Yasavul, Sandra"),
+ * hands most corporate ones back as a directory sort key ("Hale, Jordan"),
  * which is not how anyone refers to a colleague.
  *
  * The flip must be conservative: credentials and generational suffixes are not
@@ -13,28 +13,28 @@ import assert from "node:assert/strict";
 import { personName } from "../src/lib/v2/view/person-name.ts";
 
 // THE CASE: a directory sort key becomes a name.
-assert.equal(personName("Yasavul, Sandra"), "Sandra Yasavul");
-assert.equal(personName("Sousa Gaspar, Raiane"), "Raiane Sousa Gaspar");
-assert.equal(personName("Chronopoulos, John A"), "John A Chronopoulos");
-assert.equal(personName("Wu, Lauren D."), "Lauren D. Wu");
-assert.equal(personName("Hong, Ray  L"), "Ray  L Hong");
+assert.equal(personName("Hale, Jordan"), "Jordan Hale");
+assert.equal(personName("Rivera Lopez, Dana"), "Dana Rivera Lopez");
+assert.equal(personName("Doe, John A"), "John A Doe");
+assert.equal(personName("Lee, Kim D."), "Kim D. Lee");
+assert.equal(personName("Park, Sam  L"), "Sam  L Park");
 
 // Credentials are not first names — these must be left exactly as they are.
-assert.equal(personName("Michael Samoszuk, M.D."), "Michael Samoszuk, M.D.");
-assert.equal(personName("Varun Kapoor, MD"), "Varun Kapoor, MD");
+assert.equal(personName("Michael Brennan, M.D."), "Michael Brennan, M.D.");
+assert.equal(personName("Ravi Mehta, MD"), "Ravi Mehta, MD");
 assert.equal(personName("John Smith, Jr."), "John Smith, Jr.");
 assert.equal(personName("Jane Doe, PhD"), "Jane Doe, PhD");
 assert.equal(personName("Ann Lee, CPA"), "Ann Lee, CPA");
 
 // Names with no comma pass through untouched.
 assert.equal(personName("Sandy Paige"), "Sandy Paige");
-assert.equal(personName("phillip haarhoff"), "phillip haarhoff");
-assert.equal(personName("Christin Ungewiß"), "Christin Ungewiß");
+assert.equal(personName("quinn archer"), "quinn archer");
+assert.equal(personName("Lena Weiß"), "Lena Weiß");
 
 // More than one comma is not a two-part name; leave it alone rather than guess.
 assert.equal(
-  personName("Kapoor, Varun, MD, MBA via LinkedIn"),
-  "Kapoor, Varun, MD, MBA via LinkedIn",
+  personName("Mehta, Ravi, MD, MBA via LinkedIn"),
+  "Mehta, Ravi, MD, MBA via LinkedIn",
 );
 
 // Company and system senders are untouched.
@@ -48,10 +48,10 @@ assert.equal(personName("a,b@example.com"), "a,b@example.com");
 assert.equal(personName(""), "");
 assert.equal(personName(null), "");
 assert.equal(personName(undefined), "");
-assert.equal(personName("  Yasavul, Sandra  "), "Sandra Yasavul");
+assert.equal(personName("  Hale, Jordan  "), "Jordan Hale");
 
 // A dangling comma is not a name to flip.
-assert.equal(personName("Yasavul,"), "Yasavul,");
-assert.equal(personName(", Sandra"), ", Sandra");
+assert.equal(personName("Hale,"), "Hale,");
+assert.equal(personName(", Jordan"), ", Jordan");
 
 console.log("v2-person-name: ok");

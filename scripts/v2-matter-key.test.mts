@@ -23,7 +23,7 @@ assert.ok(extractCodes("Abbott K2EDTA Whole Blood request 2026P-073").includes("
 assert.deepEqual(extractCodes("Weekly shipping insights"), []);
 
 // --- Counterparty from sender ---
-assert.equal(counterpartyOf("raiane@roche.com", "rditrials.com"), "roche");
+assert.equal(counterpartyOf("study.contact@roche.com", "rditrials.com"), "roche");
 assert.equal(counterpartyOf("global.mybuy@roche.com", "rditrials.com"), "roche");
 assert.equal(counterpartyOf("vendor.portal@roche.com", "rditrials.com"), "roche");
 assert.equal(counterpartyOf("claire@rditrials.com", "rditrials.com"), "internal");
@@ -146,7 +146,7 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
   const match = resolveMatterMatch(
     {
       title: "RDI engagement / Conall call",
-      text: "Amy drafted a contractor agreement and WO1 for the Centific work",
+      text: "Avery drafted a contractor agreement and WO1 for the Centific work",
       counterparty: "internal",
       own,
     },
@@ -258,7 +258,7 @@ const roche = (title: string, codes: string[] = []): MatterCandidate => ({
   assert.equal(
     matterNameFrom(
       "INFORM: New post in discussion: 024146-Jul2026",
-      "INFORM: New post in discussion: 024146-Jul2026 by Raiane Sousa Gaspar",
+      "INFORM: New post in discussion: 024146-Jul2026 by Dana Rivera",
       "roche",
       "discussion about RD007704 stability",
     ),
