@@ -4,6 +4,7 @@ import {
   isModelBudgetError,
 } from "@/lib/inbox/gemini-triage";
 import { collapseThreads } from "@/lib/inbox/thread-collapse";
+import { addressDomain } from "@/lib/mail/address";
 import { stripEmoji, type EmailItem } from "@/lib/inbox/types";
 import type {
   Understanding,
@@ -575,7 +576,7 @@ const FREEMAIL =
 
 /** The company (or person, for personal mail) this email came from. */
 function counterparty(item: EmailItem, ownDomain: string): string {
-  const domain = item.fromEmail.split("@")[1]?.toLowerCase() ?? "";
+  const domain = addressDomain(item.fromEmail);
   if (ownDomain && domain === ownDomain) return personName(item);
   const bare = domain.replace(/^(mail|email|e|smtp|notifications?|no-?reply|info|reply|bounce|em|mailer|send|go|links?)\./, "");
   if (!bare || FREEMAIL.test(`${bare}.`)) return personName(item);
@@ -607,7 +608,7 @@ function isAutomatedSender(item: EmailItem): boolean {
  * so one company's automated mail collapses into one place.
  */
 function senderCompany(item: EmailItem, ownDomain: string): string {
-  const domain = item.fromEmail.split("@")[1]?.toLowerCase() ?? "";
+  const domain = addressDomain(item.fromEmail);
   const labels = domain.split(".").filter(Boolean);
   const root = labels.length >= 2 ? labels[labels.length - 2] : labels[0] ?? "";
   if (!root || FREEMAIL.test(`${root}.`)) return counterparty(item, ownDomain);
@@ -1088,7 +1089,7 @@ export async function buildBrief(
     const k = normalizeCode(site.studyCode);
     sitesByStudy.set(k, [...(sitesByStudy.get(k) ?? []), site.investigator]);
   }
-  const ownDomain = accountEmail.split("@")[1]?.toLowerCase() ?? "";
+  const ownDomain = addressDomain(accountEmail);
   // The user's own org corrections — absolute ground truth
   const fixes: MatterFixes = await loadMatterFixes(accountEmail).catch(
     () => ({}),
@@ -1364,7 +1365,7 @@ export async function buildBrief(
     for (const i of batch) {
       const key =
         stripEmoji(i.fromName).trim() ||
-        i.fromEmail.split("@")[1] ||
+        addressDomain(i.fromEmail) ||
         "Other senders";
       groups.set(key, [...(groups.get(key) ?? []), i]);
     }

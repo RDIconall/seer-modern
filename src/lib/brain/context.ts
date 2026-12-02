@@ -18,6 +18,7 @@ import {
 import type { ActionMemory } from "@/lib/store/action-memory";
 import type { PeopleDb } from "@/lib/store/people";
 import { latestSignalFor, type WorkSignal } from "@/lib/brain/signals";
+import { addressDomain } from "@/lib/mail/address";
 
 /**
  * THE CONTEXT COMPILER — the center of the Seer brain.
@@ -82,10 +83,9 @@ const FREEMAIL =
 
 /** The company (or person, for freemail) an address belongs to. */
 function counterpartyLabel(email: string, ownDomain: string): string {
-  const domain = email.split("@")[1]?.toLowerCase() ?? "";
-  if (!domain || (ownDomain && domain === ownDomain)) {
-    return email.split("@")[0] ?? "";
-  }
+  const domain = addressDomain(email);
+  if (!domain) return "";
+  if (ownDomain && domain === ownDomain) return email.split("@")[0] ?? "";
   const bare = domain.replace(
     /^(mail|email|e|smtp|notifications?|no-?reply|info|reply|bounce|em|mailer|send|go|links?)\./,
     "",

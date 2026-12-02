@@ -1,4 +1,5 @@
 import type { ClassifyDebug, TriageAction } from "@/lib/inbox/classify";
+import { addressDomain } from "@/lib/mail/address";
 
 /** Snippet-level export for offline classifier tuning — no HTML bodies. */
 export type ClassifierSample = {
@@ -37,5 +38,5 @@ export type ClassifierExport = {
 };
 
 export function domainOf(email: string): string {
-  return email.split("@")[1]?.toLowerCase() ?? "";
+  return addressDomain(email);
 }

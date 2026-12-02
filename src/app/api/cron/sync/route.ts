@@ -11,6 +11,7 @@ import { loadSalesforce } from "@/lib/store/salesforce";
 import { pgEnabled, pgHealth } from "@/lib/store/pg";
 import type { EmailItem } from "@/lib/inbox/types";
 import { getInboxSnapshot } from "@/lib/mail/inbox-snapshot";
+import { addressDomain } from "@/lib/mail/address";
 import {
   getGmailInboxTotals,
   getGmailMessage,
@@ -241,7 +242,7 @@ export async function GET(request: Request) {
         ]);
         const brainSources: BrainSources = {
           accountEmail: acct.email,
-          ownDomain: acct.email.split("@")[1]?.toLowerCase() ?? "",
+          ownDomain: addressDomain(acct.email),
           history,
           personal,
           people,

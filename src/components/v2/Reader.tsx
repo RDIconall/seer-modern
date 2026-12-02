@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Conversation } from "@/lib/v2/providers/types";
 import type { ProviderKind } from "@/lib/v2/providers/types";
 import { nativeUrlFor } from "@/lib/v2/providers/native-url";
+import { addressDomain } from "@/lib/mail/address";
 import {
   conversationFiles,
   shapeThread,
@@ -89,7 +90,7 @@ export function Reader({
   const nativeUrl = nativeUrlFor(provider, conversation.providerConversationId, {
     messageId: conversation.messages[conversation.messages.length - 1]?.providerMessageId,
   });
-  const ownDomain = (ownEmail ?? "").split("@")[1] ?? "";
+  const ownDomain = addressDomain(ownEmail);
   const lanes = useMemo(
     () => shapeThread(conversation, ownDomain, ownEmail),
     [conversation, ownDomain, ownEmail],

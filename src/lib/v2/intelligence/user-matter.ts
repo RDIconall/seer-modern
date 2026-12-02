@@ -1,3 +1,4 @@
+import { addressDomain } from "@/lib/mail/address";
 import { isUuid, type AccountId, type ConversationId } from "../db/types";
 import { db } from "../db/pool";
 import {
@@ -118,7 +119,7 @@ export async function suggestMattersForConversation(
     conversationContext(accountId, conversationId),
     openMatters(accountId),
   ]);
-  const ownDomain = context.ownEmail.split("@")[1] ?? "";
+  const ownDomain = addressDomain(context.ownEmail);
   const counterparty = counterpartyOf(context.fromEmail, ownDomain);
   const text = [context.subject, context.summary, context.bodyText].join(" ");
   const proposed = matterNameFrom(
@@ -215,7 +216,7 @@ export async function placeConversationOnMatter(
       matterId = current.matterId;
       title = current.title;
     } else {
-      const ownDomain = context.ownEmail.split("@")[1] ?? "";
+      const ownDomain = addressDomain(context.ownEmail);
       const counterparty = counterpartyOf(context.fromEmail, ownDomain);
       const text = [context.subject, context.summary, context.bodyText].join(" ");
       title = matterNameFrom(

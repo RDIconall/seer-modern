@@ -11,6 +11,8 @@
  * of the same company without a code change.
  */
 
+import { addressDomain } from "@/lib/mail/address";
+
 export const ORG_DOMAIN = "rditrials.com";
 
 /**
@@ -52,9 +54,9 @@ function parse(
   if (!email) return null;
   const address = email.trim().toLowerCase();
   if (address.length === 0 || /\s/.test(address)) return null;
-  const at = address.lastIndexOf("@");
-  if (at <= 0 || at === address.length - 1) return null;
-  return { address, domain: address.slice(at + 1) };
+  const domain = addressDomain(address);
+  if (!domain) return null;
+  return { address, domain };
 }
 
 /** Every domain that may sign in, the organization's first. */

@@ -11,6 +11,8 @@
  * similarity alone never merges.
  */
 
+import { addressDomain } from "@/lib/mail/address";
+
 /**
  * Project, study, and sourcing-event codes used across this corpus:
  * RD007704, RCD_2818, BIM_2747, LMD_2801, TGRP32, EUR2875, TZC0430556,
@@ -95,7 +97,7 @@ export function extractCodes(text: string): string[] {
 const FREEMAIL = /^(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|me|aol|proton|protonmail)\./;
 
 export function counterpartyOf(fromEmail: string, ownDomain: string): string {
-  const domain = (fromEmail.split("@")[1] ?? "").toLowerCase();
+  const domain = addressDomain(fromEmail);
   if (!domain) return "";
   if (ownDomain && domain === ownDomain.toLowerCase()) return "internal";
   const bare = domain.replace(

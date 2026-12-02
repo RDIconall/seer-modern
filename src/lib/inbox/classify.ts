@@ -1,4 +1,5 @@
 import { intelBreakdown, intelContainsAny } from "@/lib/nlp/intel";
+import { addressDomain } from "@/lib/mail/address";
 import {
   historySignals,
   type HistorySignals,
@@ -257,7 +258,7 @@ const ANOMALY_BLOB =
   /\b(failed|declined|price change|unusual|anomaly|dispute|refund required)\b/i;
 
 function domain(email: string): string {
-  return email.split("@")[1]?.toLowerCase() ?? "";
+  return addressDomain(email);
 }
 
 function localPart(email: string): string {
