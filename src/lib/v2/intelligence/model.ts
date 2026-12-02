@@ -20,8 +20,9 @@ import {
  * The real chief-of-staff model, behind the injectable ReaderModel interface.
  * One structured call per conversation over the WHOLE thread plus the context
  * packet. There is no snippet path and no keyword fallback. The output schema
- * permits exactly three homes; if both model routes fail, no classification is
- * persisted and the queue retries the conversation later.
+ * permits exactly three homes; if both model routes fail, or a read that needs
+ * strong verification cannot get it, no classification is persisted and the
+ * queue retries the conversation later.
  */
 
 export const CHIEF_OF_STAFF_SYSTEM = `You are a chief of staff reading one email conversation for a busy executive.
@@ -326,13 +327,14 @@ export function createReaderRouter(deps: {
 
     const strongModel = requestedModel("strong");
     if (!(await allowCall(input.accountId, "strong"))) {
-      // The fast model already made one of the three valid classifications.
-      // Strong verification is preferred for consequential cases, but budget
-      // exhaustion must not invent a fourth answer.
-      return {
-        ...fast.output,
-        rationale: `${fast.output.rationale} (fast classification; strong verification budget reached: ${reasons.join(", ")})`,
-      };
+      // Consequential reads are only durable after strong verification. A
+      // refused strong call (call ceiling or dollar cap) fails the read so it
+      // stays without a current decision and the queue retries it later;
+      // filing the unverified fast answer would let anyone who can exhaust
+      // the budget shape the board.
+      throw new Error(
+        `strong verification budget reached: ${reasons.join(", ")}`,
+      );
     }
     const strong = await call(strongModel, "strong", input);
     await persistUsage(
