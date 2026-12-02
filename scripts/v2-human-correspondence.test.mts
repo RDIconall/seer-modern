@@ -71,8 +71,21 @@ assert.equal(
   null,
 );
 
-// A "Dear Sir" buried far down a quoted footer is not someone greeting you.
-assert.equal(personalGreeting(`${"filler ".repeat(120)}Dear Conall,`, ["conall"]), null);
+// A "Dear Conall" in quoted history is not this sender greeting you.
+assert.equal(
+  personalGreeting(
+    `Thanks, see below.\n\nOn Fri, 7 Aug 2026 at 10:57, Pat wrote:\n> Dear Conall,`,
+    ["conall"],
+  ),
+  null,
+);
+assert.equal(
+  personalGreeting(
+    `Forwarding.\n\n-----Original Message-----\nFrom: Pat\nDear Conall,`,
+    ["conall"],
+  ),
+  null,
+);
 
 // The Microsoft external-sender banner lands in front of the greeting on the
 // same line. The salutation must still be found underneath it.

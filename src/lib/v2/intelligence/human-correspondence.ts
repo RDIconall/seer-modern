@@ -54,17 +54,53 @@ const BANNERS: RegExp[] = [
 ];
 
 function stripBoilerplate(text: string): string {
-  let cleaned = text;
+  let cleaned = text.replace(/\r\n?/g, "\n").replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "");
   for (const banner of BANNERS) cleaned = cleaned.replace(banner, " ");
   return cleaned.replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ");
 }
 
 /**
+ * Where quoted history begins: a reply attribution ("On Fri, Pat wrote:"), an
+ * Outlook original-message or forward separator, or an Outlook header block.
+ * Everything from the first of these down is someone else's earlier mail.
+ */
+const QUOTE_START: RegExp[] = [
+  /^[ \t]*On\b[^\n]{0,300}?\bwrote:[ \t]*$/im,
+  /^[ \t]*-{2,}[ \t]*(Original Message|Forwarded message)[ \t]*-{2,}/im,
+  /^[ \t]*Begin forwarded message:/im,
+  /^[ \t]*_{8,}[ \t]*\n[ \t]*From:/im,
+  /^[ \t]*From:[^\n]*\n[ \t]*(Sent|Date):/im,
+];
+
+/**
+ * The part of a body the sender wrote themselves: quoted history and
+ * ">"-prefixed lines removed. When nothing of the sender's own remains, the
+ * whole body is kept, so a reply cannot hide its own greeting by opening with
+ * an attribution line.
+ */
+function ownText(text: string): string {
+  let end = text.length;
+  for (const marker of QUOTE_START) {
+    const found = marker.exec(text);
+    if (found && found.index < end) end = found.index;
+  }
+  const own = text
+    .slice(0, end)
+    .split("\n")
+    .filter((line) => !/^\s*>/.test(line))
+    .join("\n");
+  return own.trim() ? own : text;
+}
+
+/**
  * Openings a person uses. "Dear" and "Hi" carry the same weight here — the
- * signal is the greeting plus the name, not the register.
+ * signal is the greeting plus the name, not the register. A greeting counts
+ * wherever it sits in the sender's own text: after a preamble, after blank
+ * lines, or mid-line. The addressee is read by lookahead so one greeting's
+ * window never swallows the next greeting.
  */
 const SALUTATION =
-  /(^|\n)\s*(hi|hey|hello|dear|good\s+(?:morning|afternoon|evening)|greetings)\b([^\n]{0,60})/gi;
+  /(?<![a-z])(hi|hey|hello|dear|good\s+(?:morning|afternoon|evening)|greetings)(?![a-z])(?=(\s*[^\n]{0,60}))/gi;
 
 /** Strip punctuation and case so "Conall," and "conall" compare equal. */
 function normalise(value: string): string {
@@ -99,20 +135,20 @@ export function ownNames(
 }
 
 /**
- * The greeting line, if the opening of this text greets one of `names`. Only
- * the first stretch is considered: a "Dear Sir" buried in a quoted footer is
- * not someone greeting you.
+ * The greeting, if the sender's own text greets one of `names`. Quoted history
+ * is not read: a "Dear Conall" in an earlier message someone quoted is not this
+ * sender greeting you.
  */
 export function personalGreeting(text: string, names: string[]): string | null {
   if (names.length === 0) return null;
-  const opening = stripBoilerplate(text).slice(0, 400);
+  const own = ownText(stripBoilerplate(text));
   SALUTATION.lastIndex = 0;
-  for (const match of opening.matchAll(SALUTATION)) {
-    const addressed = normalise(match[3] ?? "");
+  for (const match of own.matchAll(SALUTATION)) {
+    const addressed = normalise(match[2] ?? "");
     if (!addressed) continue;
     const words = addressed.split(" ");
     if (words.some((word) => names.includes(word))) {
-      return `${match[2]}${match[3]}`.trim();
+      return `${match[1]}${match[2]}`.trim();
     }
   }
   return null;
