@@ -48,11 +48,11 @@ function convo(messages: Message[]): Conversation {
 // A direct demand: addressed to me, I owe the action, from a senior contact.
 {
   const c = convo([
-    msg("normand.despres@roche.com", ["conall@rditrials.com"], "Conall, please approve the revised budget by Friday"),
+    msg("study.sponsor@client.example", ["conall@rditrials.com"], "Conall, please sign off on the sample plan by Friday"),
   ]);
   assert.equal(addressedDirectly(c, "conall@rditrials.com"), true);
   const s = computeSalience({
-    read: { owner: "you", obligation: true, ask: "Approve the revised budget" },
+    read: { owner: "you", obligation: true, ask: "Sign off on the sample plan" },
     conversation: c,
     ownEmail: "conall@rditrials.com",
     senderTier: "inner",
