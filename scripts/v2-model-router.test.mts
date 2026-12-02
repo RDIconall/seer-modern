@@ -193,8 +193,8 @@ function harness(outputs: Partial<Record<RoutedTier, ReadResult>>) {
   assert.deepEqual(h.usage[0].escalationReasons, ["fast_failed"]);
 }
 
-// Strong cap reached: the fast call still made a valid three-way
-// classification. Budget exhaustion cannot invent a fourth answer.
+// Strong cap reached on a read that needs verification: fail the read so the
+// queue retries it. The unverified fast answer is never returned.
 {
   const calls: RoutedTier[] = [];
   const router = createReaderRouter({
@@ -205,12 +205,30 @@ function harness(outputs: Partial<Record<RoutedTier, ReadResult>>) {
     recordUsage: async () => {},
     allowCall: async (_accountId, tier) => tier === "fast",
   });
-  const output = await router({
-    ...input,
-    routingFacts: { ...input.routingFacts, senderIsKnown: true },
+  await assert.rejects(
+    () =>
+      router({
+        ...input,
+        routingFacts: { ...input.routingFacts, senderIsKnown: true },
+      }),
+    /strong verification budget reached: delete_known_sender/,
+  );
+  assert.deepEqual(calls, ["fast"]);
+}
+
+// Strong cap reached on an easy read: no escalation, the fast answer stands.
+{
+  const calls: RoutedTier[] = [];
+  const router = createReaderRouter({
+    call: async (_model, tier) => {
+      calls.push(tier);
+      return result(baseRead);
+    },
+    recordUsage: async () => {},
+    allowCall: async (_accountId, tier) => tier === "fast",
   });
+  const output = await router(input);
   assert.equal(output.home, "delete");
-  assert.match(output.rationale, /strong verification budget reached/i);
   assert.deepEqual(calls, ["fast"]);
 }
 
