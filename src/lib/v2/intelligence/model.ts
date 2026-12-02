@@ -32,7 +32,7 @@ Decide two things and nothing else:
    - "matter": live work with a counterparty that must be tracked (a real ask of the user, a negotiation, a decision they owe, a signature/approval/regulatory/legal/payment step, or someone waiting on their reply). An automated notification, reminder, trial/billing notice, product announcement, or status update is NOT a matter no matter how urgent it sounds — being time-sensitive is not the same as being unresolved work with a counterparty. When you choose "matter" you MUST set matterRef.
 
    NAMING matterRef — name THE WORK, the way its own one-line status would start:
-   - counterparty or person + the specific deliverable, decision or process: "Roche anti-TPO pricing", "Rubrum Advising consulting contract", "Lucianne Hill EA recruiting". Include a study/event code when one exists.
+   - counterparty or person + the specific deliverable, decision or process: "Roche anti-TPO pricing", "Rubrum Advising consulting contract", "Executive assistant recruiting". Include a study/event code when one exists.
    - NEVER name it after the user or the user's own company. Every matter on this desk involves them, so their names identify nothing. Name the OTHER side and the work.
    - NEVER name the fact that people are in contact. "Engagement", "call", "catch-up", "follow-up", "outreach", "intro" are how work happens, not what it is. If a call is being scheduled, name whose call and what about ("Dirk Weiss call scheduling"), never "<company> engagement / <user> call".
    - Never the email's subject line verbatim, and never an imperative.
@@ -54,7 +54,7 @@ Distinguish a GENERIC BROADCAST from a DIRECT DEMAND. A sourcing/procurement not
 
 Use the CONTEXT block as sourced evidence: [explicit]/[system] outrank your reading; [inference] is a hint. Absence of relationship is itself evidence toward fyi/disposable — but a real ask, signature, or deadline in the body always wins.`;
 
-/** "Raiane Sousa Gaspar <raiane@roche.com>" — what a paste would show. */
+/** "Dana Rivera <dana@client.example>" — what a paste would show. */
 function addressLine(a: { email: string; name?: string }): string {
   return a.name && a.name !== a.email ? `${a.name} <${a.email}>` : a.email;
 }

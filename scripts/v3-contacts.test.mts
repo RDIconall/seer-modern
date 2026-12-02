@@ -79,8 +79,8 @@ try {
     email: "other@example.com",
   });
 
-  await seedPerson(db.pool, accountA, "s.yasavul@fund.com", {
-    displayName: "Sandra Yasavul",
+  await seedPerson(db.pool, accountA, "j.hale@fund.com", {
+    displayName: "Jordan Hale",
     tier: "known",
     vip: false,
   });
@@ -179,15 +179,15 @@ try {
   });
 
   // Substring match on display name and email, case-insensitive.
-  const byName = await suggestContacts(accountA, "sand");
-  assert.ok(byName.some((s) => s.email === "s.yasavul@fund.com"));
+  const byName = await suggestContacts(accountA, "jord");
+  assert.ok(byName.some((s) => s.email === "j.hale@fund.com"));
   assert.equal(
-    byName.find((s) => s.email === "s.yasavul@fund.com")?.displayName,
-    "Sandra Yasavul",
+    byName.find((s) => s.email === "j.hale@fund.com")?.displayName,
+    "Jordan Hale",
   );
 
-  const byEmail = await suggestContacts(accountA, "YASA");
-  assert.ok(byEmail.some((s) => s.email === "s.yasavul@fund.com"));
+  const byEmail = await suggestContacts(accountA, "HALE");
+  assert.ok(byEmail.some((s) => s.email === "j.hale@fund.com"));
 
   // Empty query → top-ranked contacts (raise limit so machine is in the page).
   const top = await suggestContacts(accountA, "", 25);

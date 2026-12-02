@@ -56,7 +56,7 @@ export function formatSentAt(iso: string): string {
   return `${DAYS[at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()} ${hours}:${minutes}`;
 }
 
-/** `Sandra Yasavul <sandra@example.com>`, or the bare address when unnamed. */
+/** `Jordan Hale <jordan@example.com>`, or the bare address when unnamed. */
 export function formatAddress(address: Address): string {
   const name = address.name?.trim();
   return name ? `${name} <${address.email}>` : address.email;

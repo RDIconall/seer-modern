@@ -36,8 +36,8 @@ function message(partial: Partial<Message> & Pick<Message, "providerMessageId" |
 
 {
   assert.equal(
-    formatAddress({ email: "sandra@example.com", name: "Sandra Yasavul" }),
-    "Sandra Yasavul <sandra@example.com>",
+    formatAddress({ email: "jordan@example.com", name: "Jordan Hale" }),
+    "Jordan Hale <jordan@example.com>",
   );
   assert.equal(formatAddress({ email: "bare@example.com" }), "bare@example.com");
   assert.equal(
