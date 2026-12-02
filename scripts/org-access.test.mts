@@ -16,7 +16,6 @@ import {
   isAllowedOrgEmail,
   LEGACY_EMAIL_ENV,
   ORG_DOMAIN,
-  OWNER_EMAIL,
 } from "../src/lib/auth/org.ts";
 
 assert.equal(ORG_DOMAIN, "rditrials.com");
@@ -29,21 +28,28 @@ assert.equal(isAllowedOrgEmail("rditrials.com"), false);
 assert.equal(isAllowedOrgEmail(null), false);
 assert.equal(isAllowedOrgEmail(""), false);
 
-// Nothing configured: the org domain, plus the desk's own mailbox by name.
+// Nothing configured: the org domain only. No mailbox is named in the code.
 assert.deepEqual(allowedDomains(), [ORG_DOMAIN]);
-assert.deepEqual(allowedEmails(), [OWNER_EMAIL]);
-assert.equal(isAllowedOrgEmail(OWNER_EMAIL), true, "the owner is not shut out");
-assert.equal(isAllowedOrgEmail(OWNER_EMAIL.toUpperCase()), true);
-assert.equal(
-  isAllowedOrgEmail(`x${OWNER_EMAIL}`),
-  false,
-  "the owner's address is matched whole, not as a suffix",
-);
-assert.equal(
-  isAllowedOrgEmail(`someone.else@${OWNER_EMAIL.split("@")[1]}`),
-  false,
-  "the address is named, its provider is not a domain gate",
-);
+assert.deepEqual(allowedEmails(), []);
+
+const owner = "desk.owner@example.com";
+process.env[EMAILS_ENV] = owner;
+try {
+  assert.equal(isAllowedOrgEmail(owner), true, "the owner is not shut out");
+  assert.equal(isAllowedOrgEmail(owner.toUpperCase()), true);
+  assert.equal(
+    isAllowedOrgEmail(`x${owner}`),
+    false,
+    "the owner's address is matched whole, not as a suffix",
+  );
+  assert.equal(
+    isAllowedOrgEmail(`someone.else@${owner.split("@")[1]}`),
+    false,
+    "the address is named, its provider is not a domain gate",
+  );
+} finally {
+  delete process.env[EMAILS_ENV];
+}
 
 // A refusal names the address and the setting that would admit it.
 const refusal = describeAccessRefusal("you@gmail.com");
@@ -59,7 +65,6 @@ try {
   assert.equal(isAllowedOrgEmail("second@example.com"), true);
   assert.equal(isAllowedOrgEmail("stranger@gmail.com"), false, "named, not the domain");
   assert.deepEqual(allowedEmails(), [
-    OWNER_EMAIL,
     "you@gmail.com",
     "second@example.com",
   ]);
@@ -73,7 +78,7 @@ assert.equal(isAllowedOrgEmail("you@gmail.com"), false, "the setting is not stic
 process.env[LEGACY_EMAIL_ENV] = "Owner@gmail.com";
 try {
   assert.equal(isAllowedOrgEmail("owner@gmail.com"), true);
-  assert.deepEqual(allowedEmails(), [OWNER_EMAIL, "owner@gmail.com"]);
+  assert.deepEqual(allowedEmails(), ["owner@gmail.com"]);
 } finally {
   delete process.env[LEGACY_EMAIL_ENV];
 }
